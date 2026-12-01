@@ -35,6 +35,10 @@ test("resolveMessageCatalog maps language tags to builtins", () => {
   assert.equal(resolveMessageCatalog("zu-ZA")["browse.table"], "Ithebula");
   assert.notEqual(resolveMessageCatalog("zu-ZA")["browse.table"], enMessages["browse.table"]);
   assert.equal(resolveMessageCatalog("zu-ZA")["common.previous"], "Okwangaphambilini");
+  assert.equal(resolveMessageCatalog("fr-CA")["browse.table"], "Tableau");
+  assert.notEqual(resolveMessageCatalog("fr-CA")["browse.table"], enMessages["browse.table"]);
+  assert.equal(resolveMessageCatalog("fr-CA")["common.previous"], "Précédent");
+  assert.notEqual(resolveMessageCatalog("fr-CA")["common.previous"], enMessages["common.previous"]);
   assert.equal(resolveMessageCatalog("en")["browse.table"], "Table");
   assert.equal(resolveMessageCatalog("zz")["browse.table"], enMessages["browse.table"]);
 });
@@ -53,6 +57,13 @@ test("createI18n translates browse chrome and formats numbers", () => {
   assert.equal(zu.t("common.previous"), "Okwangaphambilini");
   assert.notEqual(zu.t("browse.table"), en.t("browse.table"));
   assert.notEqual(zu.t("common.previous"), en.t("common.previous"));
+
+  const frCA = createI18n("fr-CA");
+  assert.equal(frCA.t("browse.table"), "Tableau");
+  assert.equal(frCA.t("common.previous"), "Précédent");
+  assert.equal(frCA.t("browse.exportExcel"), "Exporter vers Excel");
+  assert.notEqual(frCA.t("browse.table"), en.t("browse.table"));
+  assert.notEqual(frCA.t("common.previous"), en.t("common.previous"));
 
   const formatted = en.formatNumber(1234);
   assert.match(formatted, /1[\s\u00a0]?234|1,234/);

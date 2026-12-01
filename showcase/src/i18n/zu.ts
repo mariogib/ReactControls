@@ -24,6 +24,14 @@ export const showcaseZu: MessageCatalog = {
   "overview.primaryAction": "Isenzo Esiyinhloko",
   "overview.secondaryAction": "Isenzo Sesibili",
 
+  "format.preview.eyebrow": "Amafomethi olimi",
+  "format.preview.title": "Izinsuku nemali zilandela ulimi olukhethiwe",
+  "format.preview.date": "Usuku",
+  "format.preview.dateTime": "Usuku nesikhathi",
+  "format.preview.number": "Inombolo",
+  "format.preview.currency": "Imali",
+  "format.preview.symbol": "Uphawu lwemali",
+
   "demo.button.title": "Button",
   "demo.button.description":
     "Isiqalisi senzo esiphinde sisetshenziswe nezinhlobo, isimo esikhutshaziwe, nokukhetha uhlobo.",
@@ -557,7 +565,7 @@ export const showcaseZu: MessageCatalog = {
   "help.item.resolveThemePreset.title": "resolveThemePreset",
   "help.item.resolveThemePreset.description": "Thola i-id yetimu egciniwe ohlwini lwama-preset atholakalayo.",
   "help.item.createI18n.title": "createI18n namakhathalogi emilayezo",
-  "help.item.createI18n.description": "Amakhathalogi alula (en + af + zu) nge-t(), mergeMessages, nabaformatha abaqaphela ulimi. Sebenzisa isishintshi Solimi se-showcase ukubuka kuqala izintambo zesakhiwo sohlelo.",
+  "help.item.createI18n.description": "Amakhathalogi alula (en + af + zu + fr-CA) nge-t(), mergeMessages, nabaformatha abaqaphela ulimi. Sebenzisa isishintshi Solimi se-showcase ukubuka kuqala izintambo zesakhiwo sohlelo.",
   "help.item.formattingHelpers.title": "Abasizi bokufomatha",
   "help.item.formattingHelpers.description": "formatCurrency, formatMoney, formatNumber, formatBoolean, formatStatus, truncateText.",
   "help.item.dateTimeHelpers.title": "Abasizi bosuku/besikhathi",

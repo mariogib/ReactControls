@@ -24,6 +24,14 @@ export const showcaseAf: MessageCatalog = {
   "overview.primaryAction": "Primêre aksie",
   "overview.secondaryAction": "Sekondêre aksie",
 
+  "format.preview.eyebrow": "Lokaalformate",
+  "format.preview.title": "Datums en geldeenheid volg die gekose taal",
+  "format.preview.date": "Datum",
+  "format.preview.dateTime": "Datum en tyd",
+  "format.preview.number": "Getal",
+  "format.preview.currency": "Geldeenheid",
+  "format.preview.symbol": "Geldeenheidsimbool",
+
   "demo.button.title": "Button",
   "demo.button.description":
     "Herbruikbare aksie-knoppie met variante, gedeaktiveerde toestand en tipe-keuse.",
@@ -557,7 +565,7 @@ export const showcaseAf: MessageCatalog = {
   "help.item.resolveThemePreset.title": "resolveThemePreset",
   "help.item.resolveThemePreset.description": "Bepaal 'n gestoorde tema-id teen die beskikbare voorinstellinglys.",
   "help.item.createI18n.title": "createI18n en boodskapkatalogusse",
-  "help.item.createI18n.description": "Liggewig-katalogusse (en + af + zu) met t(), mergeMessages en lokaal-bewuste formateerders. Gebruik die showcase-taalwisselaar om raamwerkstringe te bekyk.",
+  "help.item.createI18n.description": "Liggewig-katalogusse (en + af + zu + fr-CA) met t(), mergeMessages en lokaal-bewuste formateerders. Gebruik die showcase-taalwisselaar om raamwerkstringe te bekyk.",
   "help.item.formattingHelpers.title": "Formateringshelpers",
   "help.item.formattingHelpers.description": "formatCurrency, formatMoney, formatNumber, formatBoolean, formatStatus, truncateText.",
   "help.item.dateTimeHelpers.title": "Datum/tyd-helpers",

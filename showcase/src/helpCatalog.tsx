@@ -18,7 +18,7 @@ import {
   type BrowsePagingMode,
   type DataTableSortState,
 } from "@lunarq/frontend-shared";
-import { useShowcaseI18n } from "./i18n";
+import { getShowcaseCurrencySymbol, useShowcaseI18n } from "./i18n";
 import { BrowseSqlPagingExample } from "./sql/BrowseSqlPagingExample";
 
 type TranslateFn = ReturnType<typeof useShowcaseI18n>["t"];
@@ -142,12 +142,12 @@ function createBrowseItem(partial?: Partial<HelpBrowseItem>, index = 1): HelpBro
   };
 }
 
-function formatBudget(value: string) {
+function formatBudget(value: string, i18n: ReturnType<typeof useShowcaseI18n>) {
   const amount = Number(value);
   if (Number.isNaN(amount)) {
-    return `R ${value}`;
+    return `${getShowcaseCurrencySymbol(i18n)} ${value}`;
   }
-  return `R ${amount.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return i18n.formatCurrency(amount);
 }
 
 function BrowseAddForm({
@@ -163,7 +163,8 @@ function BrowseAddForm({
   onAdd: () => void;
   addLabel: string;
 }) {
-  const { t } = useShowcaseI18n();
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
   return (
     <div className="showcase-help-browse-form">
       <TextField
@@ -188,7 +189,7 @@ function BrowseAddForm({
         htmlFor={`${idPrefix}-budget`}
         label={t("section.popup.budget")}
         name="budget"
-        prefix="R"
+        prefix={getShowcaseCurrencySymbol(i18n)}
         value={draft.budget}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
           onChange({ ...draft, budget: event.target.value })
@@ -218,7 +219,8 @@ function BrowseItemsTable({
   sort: DataTableSortState;
   onSortChange: (next: DataTableSortState) => void;
 }) {
-  const { t } = useShowcaseI18n();
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
   return (
     <div className="browse-table-wrap">
       <DataTable
@@ -236,8 +238,8 @@ function BrowseItemsTable({
             <td>
               <StatusBadge status={item.status} />
             </td>
-            <td>{formatBudget(item.budget)}</td>
-            <td>{item.startDate}</td>
+            <td>{formatBudget(item.budget, i18n)}</td>
+            <td>{i18n.formatDate(item.startDate) || item.startDate}</td>
             <td>{item.featured ? t("common.yes") : t("common.no")}</td>
           </tr>
         ))}
@@ -247,15 +249,16 @@ function BrowseItemsTable({
 }
 
 function BrowseItemsGrid({ items }: { items: HelpBrowseItem[] }) {
-  const { t } = useShowcaseI18n();
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
   return (
     <div className="showcase-browse-grid-preview">
       {items.map((item) => (
         <div key={item.id} className="showcase-browse-tile">
           <strong>{item.name}</strong>
           <StatusBadge status={item.status} />
-          <span>{formatBudget(item.budget)}</span>
-          <span>{item.startDate}</span>
+          <span>{formatBudget(item.budget, i18n)}</span>
+          <span>{i18n.formatDate(item.startDate) || item.startDate}</span>
           <span>{item.featured ? t("helpex.field.featured") : t("helpex.tile.standard")}</span>
         </div>
       ))}
@@ -264,7 +267,8 @@ function BrowseItemsGrid({ items }: { items: HelpBrowseItem[] }) {
 }
 
 function BrowseItemsCalendar({ items }: { items: HelpBrowseItem[] }) {
-  const { t } = useShowcaseI18n();
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
   const byDate = items.reduce<Record<string, HelpBrowseItem[]>>((acc, item) => {
     const key = item.startDate || UNSCHEDULED_KEY;
     (acc[key] ??= []).push(item);
@@ -276,13 +280,17 @@ function BrowseItemsCalendar({ items }: { items: HelpBrowseItem[] }) {
     <div className="showcase-help-browse-calendar">
       {dates.map((date) => (
         <section key={date} className="showcase-help-browse-calendar-day">
-          <h5>{date === UNSCHEDULED_KEY ? t("helpex.browse.unscheduled") : date}</h5>
+          <h5>
+            {date === UNSCHEDULED_KEY
+              ? t("helpex.browse.unscheduled")
+              : i18n.formatDate(date) || date}
+          </h5>
           <div className="showcase-help-browse-calendar-items">
             {byDate[date].map((item) => (
               <article key={item.id} className="showcase-browse-tile">
                 <strong>{item.name}</strong>
                 <StatusBadge status={item.status} />
-                <span>{formatBudget(item.budget)}</span>
+                <span>{formatBudget(item.budget, i18n)}</span>
                 <span>{item.featured ? t("helpex.field.featured") : t("helpex.tile.standard")}</span>
               </article>
             ))}
@@ -446,14 +454,15 @@ function NumberFieldExample() {
 }
 
 function CurrencyFieldExample() {
-  const { t } = useShowcaseI18n();
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
   const [value, setValue] = React.useState("12500");
   return (
     <CurrencyField
       htmlFor="help-currency"
       label={t("section.popup.budget")}
       name="budget"
-      prefix="R"
+      prefix={getShowcaseCurrencySymbol(i18n)}
       value={value}
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value)}
     />
@@ -1021,7 +1030,8 @@ function emptyPopupDraft(): Omit<PopupDemoRow, "id"> {
 }
 
 function PopupFormExample() {
-  const { t } = useShowcaseI18n();
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
   const [rows, setRows] = React.useState(POPUP_DEMO_SEED);
   const [mode, setMode] = React.useState<"create" | "edit" | null>(null);
   const [draft, setDraft] = React.useState(emptyPopupDraft);
@@ -1166,7 +1176,7 @@ function PopupFormExample() {
             <CurrencyField
               htmlFor="popup-demo-budget"
               label={t("section.popup.budget")}
-              prefix="R"
+              prefix={getShowcaseCurrencySymbol(i18n)}
               value={draft.budget}
               onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                 setDraft((current) => ({ ...current, budget: event.target.value }))

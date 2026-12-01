@@ -6,6 +6,7 @@ import {
 import { createTranslator, mergeMessages } from "./createTranslator.js";
 import { afMessages } from "./messages/af.js";
 import { enMessages } from "./messages/en.js";
+import { frMessages } from "./messages/fr.js";
 import { zuMessages } from "./messages/zu.js";
 import type { FormatLocaleOptions, I18nApi, MessageCatalog } from "./types.js";
 
@@ -21,6 +22,9 @@ const BUILTIN_CATALOGS: Record<string, MessageCatalog> = {
   "af-ZA": afMessages,
   zu: zuMessages,
   "zu-ZA": zuMessages,
+  fr: frMessages,
+  "fr-CA": frMessages,
+  "fr-FR": frMessages,
 };
 
 export function resolveMessageCatalog(locale: string): MessageCatalog {
@@ -112,4 +116,6 @@ export const builtinMessageCatalogs = {
   en: enMessages,
   af: afMessages,
   zu: zuMessages,
+  fr: frMessages,
+  "fr-CA": frMessages,
 } as const;

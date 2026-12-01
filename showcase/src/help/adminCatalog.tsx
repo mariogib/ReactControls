@@ -34,7 +34,8 @@ const mockUserManager = {
 };
 
 function SessionInfoExample() {
-  const { t } = useShowcaseI18n();
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <p className="showcase-copy">{t("helpex.admin.sessionIntro")}</p>
@@ -43,16 +44,7 @@ function SessionInfoExample() {
           userManager={mockUserManager}
           apiLabel="https://api.example.lunarq"
           authority="https://identity.example.lunarq"
-          formatDateTime={(value) =>
-            value.toLocaleString("en-ZA", {
-              year: "numeric",
-              month: "short",
-              day: "2-digit",
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-            })
-          }
+          formatDateTime={(value) => i18n.formatDateTime(value)}
         />
       </div>
     </div>

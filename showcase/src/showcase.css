@@ -5,6 +5,30 @@ body {
   font-family: "Segoe UI", sans-serif;
 }
 
+.showcase-format-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.85rem 1.25rem;
+}
+
+.showcase-format-preview > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.showcase-format-preview strong {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #5b6472);
+}
+
+.showcase-format-preview span {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .showcase-top-actions {
   display: inline-flex;
   align-items: center;

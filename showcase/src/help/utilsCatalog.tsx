@@ -1,16 +1,11 @@
 import React from "react";
 import {
   createButton,
-  createI18n,
   createStatusMessage,
   exportToExcel,
   exportToPdf,
   formatBoolean,
-  formatCurrency,
-  formatDate,
-  formatDateTime,
   formatMoney,
-  formatNumber,
   formatStatus,
   getErrorMessage,
   getUniqueSortedValues,
@@ -20,19 +15,29 @@ import {
   truncateText,
 } from "@lunarq/frontend-shared";
 import { snippetCode, type HelpGroup } from "./types";
-import { useShowcaseI18n } from "../i18n";
+import {
+  resolveShowcaseCurrency,
+  resolveShowcaseFormatLocale,
+  useShowcaseI18n,
+} from "../i18n";
 
 const Button = createButton(React);
 const StatusMessage = createStatusMessage(React);
 
 function FormattingExample() {
+  const i18n = useShowcaseI18n();
+  const formatLocale = resolveShowcaseFormatLocale(i18n.locale);
+  const currency = resolveShowcaseCurrency(i18n.locale);
   return (
     <pre className="showcase-code-block">
       {JSON.stringify(
         {
-          formatCurrency: formatCurrency(12500.5),
-          formatMoney: formatMoney(12500.5),
-          formatNumber: formatNumber(12500.5),
+          locale: i18n.locale,
+          formatLocale,
+          currency,
+          formatCurrency: i18n.formatCurrency(12500.5),
+          formatMoney: formatMoney(12500.5, { locale: formatLocale, currency }),
+          formatNumber: i18n.formatNumber(12500.5),
           formatBoolean: formatBoolean(true),
           formatStatus: formatStatus("active"),
           truncateText: truncateText("A very long campaign title for the tile", 24),
@@ -45,13 +50,16 @@ function FormattingExample() {
 }
 
 function DateTimeUtilsExample() {
+  const i18n = useShowcaseI18n();
   const value = new Date("2026-07-20T09:30:00");
   return (
     <pre className="showcase-code-block">
       {JSON.stringify(
         {
-          formatDate: formatDate(value),
-          formatDateTime: formatDateTime(value),
+          locale: i18n.locale,
+          formatLocale: resolveShowcaseFormatLocale(i18n.locale),
+          formatDate: i18n.formatDate(value),
+          formatDateTime: i18n.formatDateTime(value),
         },
         null,
         2,
@@ -136,9 +144,9 @@ function RuntimeUrlsExample() {
 }
 
 function I18nExample() {
-  const { t } = useShowcaseI18n();
-  const en = createI18n("en");
-  const af = createI18n("af");
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
+  const sampleDate = new Date("2026-07-20T09:30:00");
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <StatusMessage
@@ -149,16 +157,15 @@ function I18nExample() {
       <pre className="showcase-code-block">
         {JSON.stringify(
           {
-            en: {
-              export: en.t("browse.exportExcel"),
-              previous: en.t("common.previous"),
-              number: en.formatNumber(1234.5),
-            },
-            af: {
-              export: af.t("browse.exportExcel"),
-              previous: af.t("common.previous"),
-              number: af.formatNumber(1234.5),
-            },
+            locale: i18n.locale,
+            formatLocale: resolveShowcaseFormatLocale(i18n.locale),
+            currency: resolveShowcaseCurrency(i18n.locale),
+            export: i18n.t("browse.exportExcel"),
+            previous: i18n.t("common.previous"),
+            number: i18n.formatNumber(1234.5),
+            currencyValue: i18n.formatCurrency(12500.5),
+            date: i18n.formatDate(sampleDate),
+            dateTime: i18n.formatDateTime(sampleDate),
           },
           null,
           2,
@@ -178,7 +185,7 @@ export const UTILS_HELP_GROUPS: HelpGroup[] = [
         id: "createI18n",
         title: "createI18n & message catalogs",
         description:
-          "Lightweight catalogs (en + af + zu) with t(), mergeMessages, and locale-aware formatters. Use the showcase Locale switcher to preview chrome strings.",
+          "Lightweight catalogs (en + af + zu + fr-CA) with t(), mergeMessages, and locale-aware formatters. Use the showcase Locale switcher to preview chrome strings.",
         code: snippetCode(
           'import { createI18n, setDefaultI18n } from "@lunarq/frontend-shared";',
           "",

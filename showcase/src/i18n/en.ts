@@ -24,6 +24,14 @@ export const showcaseEn: MessageCatalog = {
   "overview.primaryAction": "Primary Action",
   "overview.secondaryAction": "Secondary Action",
 
+  "format.preview.eyebrow": "Locale formats",
+  "format.preview.title": "Dates & currency follow the selected locale",
+  "format.preview.date": "Date",
+  "format.preview.dateTime": "Date & time",
+  "format.preview.number": "Number",
+  "format.preview.currency": "Currency",
+  "format.preview.symbol": "Currency symbol",
+
   "demo.button.title": "Button",
   "demo.button.description":
     "Reusable action trigger with variants, disabled state, and type selection.",
@@ -557,7 +565,7 @@ export const showcaseEn: MessageCatalog = {
   "help.item.resolveThemePreset.title": "resolveThemePreset",
   "help.item.resolveThemePreset.description": "Resolve a stored theme id against the available preset list.",
   "help.item.createI18n.title": "createI18n & message catalogs",
-  "help.item.createI18n.description": "Lightweight catalogs (en + af + zu) with t(), mergeMessages, and locale-aware formatters. Use the showcase Locale switcher to preview chrome strings.",
+  "help.item.createI18n.description": "Lightweight catalogs (en + af + zu + fr-CA) with t(), mergeMessages, and locale-aware formatters. Use the showcase Locale switcher to preview chrome strings.",
   "help.item.formattingHelpers.title": "Formatting helpers",
   "help.item.formattingHelpers.description": "formatCurrency, formatMoney, formatNumber, formatBoolean, formatStatus, truncateText.",
   "help.item.dateTimeHelpers.title": "Date/time helpers",

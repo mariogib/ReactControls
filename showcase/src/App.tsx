@@ -29,7 +29,10 @@ import {
 import "@lunarq/frontend-shared/admin/index.css";
 import {
   createShowcaseI18n,
+  getShowcaseCurrencySymbol,
   resolveBrowserLocale,
+  resolveShowcaseCurrency,
+  resolveShowcaseFormatLocale,
   ShowcaseI18nProvider,
   useShowcaseI18n,
 } from "./i18n";
@@ -445,8 +448,51 @@ const emptyStateWrapperOptions = [
   { label: "section", value: "section" },
 ];
 
+function LocaleFormatPreview() {
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
+  const sampleDate = new Date("2026-07-20T09:30:00");
+  const formatLocale = resolveShowcaseFormatLocale(i18n.locale);
+  const currency = resolveShowcaseCurrency(i18n.locale);
+  const symbol = getShowcaseCurrencySymbol(i18n);
+
+  return (
+    <PanelSection
+      eyebrow={t("format.preview.eyebrow")}
+      title={t("format.preview.title")}
+      meta={`${formatLocale} · ${currency}`}
+      compact
+    >
+      <div className="showcase-format-preview">
+        <div>
+          <strong>{t("format.preview.date")}</strong>
+          <span>{i18n.formatDate(sampleDate)}</span>
+        </div>
+        <div>
+          <strong>{t("format.preview.dateTime")}</strong>
+          <span>{i18n.formatDateTime(sampleDate)}</span>
+        </div>
+        <div>
+          <strong>{t("format.preview.number")}</strong>
+          <span>{i18n.formatNumber(12345.67)}</span>
+        </div>
+        <div>
+          <strong>{t("format.preview.currency")}</strong>
+          <span>{i18n.formatCurrency(12500.5)}</span>
+        </div>
+        <div>
+          <strong>{t("format.preview.symbol")}</strong>
+          <span>{symbol}</span>
+        </div>
+      </div>
+    </PanelSection>
+  );
+}
+
 function ShowcaseContent() {
-  const { t } = useShowcaseI18n();
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
+  const currencySymbol = getShowcaseCurrencySymbol(i18n);
 
   const statIconOptions = [
     { label: t("config.icon.clipboard"), value: "📋" },
@@ -501,7 +547,7 @@ function ShowcaseContent() {
   const [selectFieldConfig, setSelectFieldConfig] = React.useState({ className: "", disabled: false, htmlFor: "showcase-select-field", inputClassName: "", label: t("browse.col.type"), name: "type", optionsText: "cash:Cash\nvoucher:Voucher\ngift-card:Gift Card", required: false, title: "Prize type", value: "cash", variant: "form-group" as FieldVariant});
   const [textAreaFieldConfig, setTextAreaFieldConfig] = React.useState({ className: "", disabled: false, htmlFor: "showcase-textarea-field", inputClassName: "", label: t("demo.defaults.fieldNotes"), name: "notes", placeholder: "Add notes", required: false, rows: 4, value: "", variant: "form-group" as FieldVariant});
   const [numberFieldConfig, setNumberFieldConfig] = React.useState({ className: "", disabled: false, htmlFor: "showcase-number-field", inputClassName: "", label: t("demo.defaults.fieldQuantity"), max: "100", min: "0", name: "quantity", placeholder: "0", required: false, step: "1", value: "12", variant: "form-group" as FieldVariant});
-  const [currencyFieldConfig, setCurrencyFieldConfig] = React.useState({ className: "", disabled: false, htmlFor: "showcase-currency-field", inputClassName: "", label: t("section.popup.budget"), max: "100000", min: "0", name: "budget", placeholder: "0.00", prefix: "R", required: false, step: "0.01", value: "5000", variant: "form-group" as FieldVariant});
+  const [currencyFieldConfig, setCurrencyFieldConfig] = React.useState({ className: "", disabled: false, htmlFor: "showcase-currency-field", inputClassName: "", label: t("section.popup.budget"), max: "100000", min: "0", name: "budget", placeholder: "0.00", prefix: currencySymbol, required: false, step: "0.01", value: "5000", variant: "form-group" as FieldVariant});
   const [dateFieldConfig, setDateFieldConfig] = React.useState({ className: "", disabled: false, htmlFor: "showcase-date-field", inputClassName: "", label: t("demo.defaults.fieldDate"), max: "", min: "", name: "scheduledDate", required: false, value: "2026-06-09", variant: "form-group" as FieldVariant});
   const [timeFieldConfig, setTimeFieldConfig] = React.useState({ className: "", disabled: false, htmlFor: "showcase-time-field", inputClassName: "", label: t("demo.defaults.fieldTime"), max: "", min: "", name: "scheduledTime", required: false, value: "09:30", variant: "form-group" as FieldVariant});
   const [dateTimeFieldConfig, setDateTimeFieldConfig] = React.useState({ className: "", disabled: false, htmlFor: "showcase-datetime-field", inputClassName: "", label: t("demo.defaults.fieldDateTime"), max: "", min: "", name: "scheduledAt", required: false, value: "2026-06-09T09:30", variant: "form-group" as FieldVariant});
@@ -1546,6 +1592,8 @@ export function Example() {
         }
       />
 
+      <LocaleFormatPreview />
+
       <div className="showcase-grid">
         <DemoCard title={t("demo.button.title")} description={t("demo.button.description")} onConfigure={() => setActiveConfig("button")}>
           <div className="showcase-action-row">
@@ -2096,7 +2144,7 @@ export function Example() {
             <CurrencyField
               htmlFor="showcase-popup-budget"
               label={t("section.popup.budget")}
-              prefix="R"
+              prefix={currencySymbol}
               value={popupDraft.budget}
               onChange={(event: InputChangeEvent) =>
                 setPopupDraft((current) => ({ ...current, budget: event.target.value }))
@@ -2122,6 +2170,7 @@ const SHOWCASE_LOCALES = [
   { id: "en", label: "English" },
   { id: "af", label: "Afrikaans" },
   { id: "zu", label: "isiZulu" },
+  { id: "fr-CA", label: "Français (Canada)" },
 ] as const;
 
 function PlaceholderPage({
@@ -2180,11 +2229,7 @@ export default function App() {
               userManager={mockUserManager}
               apiLabel="https://api.example.lunarq"
               authority="https://identity.example.lunarq"
-              formatDateTime={(value) =>
-                i18n.formatDateTime(value, "", {
-                  locale: i18n.locale === "en" || i18n.locale.startsWith("en-") ? "en-ZA" : "af-ZA",
-                })
-              }
+            formatDateTime={(value) => i18n.formatDateTime(value)}
             />
           }
           topBarActions={

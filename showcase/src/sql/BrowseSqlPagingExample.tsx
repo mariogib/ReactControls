@@ -19,7 +19,11 @@ import {
   type BrowseSqlQueryMeta,
   type OrderLineRow,
 } from "./browseSqlPagingDb";
-import { useShowcaseI18n } from "../i18n";
+import {
+  resolveShowcaseCurrency,
+  resolveShowcaseFormatLocale,
+  useShowcaseI18n,
+} from "../i18n";
 
 const BrowseListControls = createBrowseListControls(React);
 const BrowseScrollSentinel = createBrowseScrollSentinel(React);
@@ -48,7 +52,12 @@ function getSqlTableHeaders(t: TranslateFn) {
  * current filter + sort. Changing sort clears the cache and re-queries.
  */
 export function BrowseSqlPagingExample() {
-  const { t } = useShowcaseI18n();
+  const i18n = useShowcaseI18n();
+  const { t } = i18n;
+  const moneyOptions = {
+    locale: resolveShowcaseFormatLocale(i18n.locale),
+    currency: resolveShowcaseCurrency(i18n.locale),
+  };
   const tRef = React.useRef(t);
   tRef.current = t;
   const [ready, setReady] = React.useState(false);
@@ -324,7 +333,7 @@ export function BrowseSqlPagingExample() {
                 {row.customerName} · {row.regionName}
               </span>
               <StatusBadge status={row.orderStatus} />
-              <span>{formatMoney(row.lineTotal)}</span>
+              <span>{formatMoney(row.lineTotal, moneyOptions)}</span>
             </div>
           ))}
         </div>
@@ -351,7 +360,7 @@ export function BrowseSqlPagingExample() {
                     {row.sku} · {row.productName}
                   </td>
                   <td>{row.qty}</td>
-                  <td>{formatMoney(row.lineTotal)}</td>
+                  <td>{formatMoney(row.lineTotal, moneyOptions)}</td>
                   <td>
                     <StatusBadge status={row.orderStatus} />
                   </td>

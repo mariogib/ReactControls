@@ -7,11 +7,12 @@ import {
 } from "@lunarq/frontend-shared";
 import { showcaseAf } from "./af";
 import { showcaseEn } from "./en";
+import { showcaseFr } from "./fr";
 import { showcaseZu } from "./zu";
 
-export { showcaseAf, showcaseEn, showcaseZu };
+export { showcaseAf, showcaseEn, showcaseFr, showcaseZu };
 
-export const SHOWCASE_LOCALE_IDS = ["en", "af", "zu"] as const;
+export const SHOWCASE_LOCALE_IDS = ["en", "af", "zu", "fr-CA"] as const;
 export type ShowcaseLocaleId = (typeof SHOWCASE_LOCALE_IDS)[number];
 
 const SHOWCASE_OVERRIDES: Record<string, MessageCatalog> = {
@@ -22,6 +23,9 @@ const SHOWCASE_OVERRIDES: Record<string, MessageCatalog> = {
   "af-ZA": showcaseAf,
   zu: showcaseZu,
   "zu-ZA": showcaseZu,
+  fr: showcaseFr,
+  "fr-CA": showcaseFr,
+  "fr-FR": showcaseFr,
 };
 
 export function resolveShowcaseOverrides(locale: string): MessageCatalog {
@@ -66,6 +70,12 @@ export function resolveBrowserLocale(
     if (languageMatch) {
       return languageMatch as ShowcaseLocaleId;
     }
+    const regionalMatch = supported.find(
+      (id) => id.toLowerCase().split("-")[0] === language,
+    );
+    if (regionalMatch) {
+      return regionalMatch as ShowcaseLocaleId;
+    }
   }
   return fallback;
 }
@@ -82,12 +92,58 @@ export function resolveBrowserFormatLocale(uiLocale: string): string | undefined
   });
 }
 
+/** Stable Intl locale for the showcase UI language (browser region preferred). */
+export function resolveShowcaseFormatLocale(uiLocale: string): string {
+  const fromBrowser = resolveBrowserFormatLocale(uiLocale);
+  if (fromBrowser) {
+    return fromBrowser;
+  }
+  const normalized = uiLocale.trim();
+  const language = normalized.split("-")[0]?.toLowerCase() ?? "en";
+  switch (language) {
+    case "af":
+      return "af-ZA";
+    case "zu":
+      return "zu-ZA";
+    case "fr":
+      return normalized.toLowerCase() === "fr-ca" || normalized === "fr-CA" ? "fr-CA" : "fr-CA";
+    case "en":
+      return "en-ZA";
+    default:
+      return normalized.includes("-") ? normalized : `${language}-ZA`;
+  }
+}
+
+/** Demo currency for the selected UI locale (ZAR for SA languages, CAD for French). */
+export function resolveShowcaseCurrency(uiLocale: string): string {
+  const language = uiLocale.split("-")[0]?.toLowerCase() ?? "en";
+  return language === "fr" ? "CAD" : "ZAR";
+}
+
+export function getCurrencySymbol(locale: string, currency: string): string {
+  const parts = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    currencyDisplay: "narrowSymbol",
+  }).formatToParts(0);
+  return parts.find((part) => part.type === "currency")?.value ?? currency;
+}
+
 /** Package chrome + showcase app copy for the selected locale. */
 export function createShowcaseI18n(locale: string): I18nApi {
+  const formatLocale = resolveShowcaseFormatLocale(locale);
+  const currency = resolveShowcaseCurrency(locale);
   return createI18n(locale, {
     overrides: resolveShowcaseOverrides(locale),
-    formatLocale: resolveBrowserFormatLocale(locale),
+    formatLocale,
+    currency,
   });
+}
+
+export function getShowcaseCurrencySymbol(i18n: I18nApi): string {
+  const formatLocale = resolveShowcaseFormatLocale(i18n.locale);
+  const currency = resolveShowcaseCurrency(i18n.locale);
+  return getCurrencySymbol(formatLocale, currency);
 }
 
 const ShowcaseI18nContext = React.createContext<I18nApi | null>(null);

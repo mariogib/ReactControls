@@ -375,9 +375,14 @@ export async function fetchBrowseSqlPage(
   };
 }
 
-export function formatMoney(value: number): string {
-  return `R ${value.toLocaleString("en-ZA", {
-    minimumFractionDigits: 2,
+export function formatMoney(
+  value: number,
+  options: { locale?: string; currency?: string } = {},
+): string {
+  const { locale = "en-ZA", currency = "ZAR" } = options;
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
     maximumFractionDigits: 2,
-  })}`;
+  }).format(value);
 }
