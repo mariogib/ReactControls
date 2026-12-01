@@ -1,3 +1,5 @@
+import { getDefaultI18n, type I18nApi, type TranslateFn } from "../i18n/index.js";
+
 type ReactNodeLike = any;
 
 interface ReactElementApi {
@@ -86,32 +88,38 @@ export interface BrowseListControlsProps {
   customControls?: ReactNodeLike[];
   /** Optional paging / lazy-load controls. Omit or pass `null` to disable. */
   paging?: BrowsePagingConfig | null;
+  /** Locale + translator. Defaults to English package catalog. */
+  i18n?: I18nApi;
 }
-
-const TABLE_AND_GRID_OPTIONS: Array<{ value: BrowseViewMode; label: string }> =
-  [
-    { value: "table", label: "Table" },
-    { value: "grid", label: "Grid" },
-  ];
-
-const CALENDAR_OPTION: { value: BrowseViewMode; label: string } = {
-  value: "calendar",
-  label: "Calendar",
-};
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
+function resolveViewOptions(
+  t: TranslateFn,
+  allowCalendarView: boolean,
+): Array<{ value: BrowseViewMode; label: string }> {
+  const options: Array<{ value: BrowseViewMode; label: string }> = [
+    { value: "table", label: t("browse.table") },
+    { value: "grid", label: t("browse.grid") },
+  ];
+  if (allowCalendarView) {
+    options.push({ value: "calendar", label: t("browse.calendar") });
+  }
+  return options;
+}
+
 function resolveCalendarScopeOptions(
+  t: TranslateFn,
   showCalendarDayOption: boolean,
   showCalendarYearOption: boolean,
 ): Array<{ value: BrowseCalendarScope; label: string }> {
   const options: Array<{ value: BrowseCalendarScope; label: string }> = [];
   if (showCalendarDayOption) {
-    options.push({ value: "day", label: "Day" });
+    options.push({ value: "day", label: t("browse.day") });
   }
-  options.push({ value: "month", label: "Month" });
+  options.push({ value: "month", label: t("browse.month") });
   if (showCalendarYearOption) {
-    options.push({ value: "year", label: "Year" });
+    options.push({ value: "year", label: t("browse.year") });
   }
   return options;
 }
@@ -228,7 +236,7 @@ export function createBrowseListControls(react: ReactElementApi) {
     showCalendarDayOption = true,
     showCalendarYearOption = true,
     calendarScopeAriaLabel,
-    exportLabel = "Export to Excel",
+    exportLabel,
     exportDisabled = false,
     viewAriaLabel,
     searchAriaLabel,
@@ -238,12 +246,14 @@ export function createBrowseListControls(react: ReactElementApi) {
     showExportButton = true,
     customControls = [],
     paging = null,
+    i18n = getDefaultI18n(),
   }: BrowseListControlsProps) {
-    const viewOptions = allowCalendarView
-      ? [...TABLE_AND_GRID_OPTIONS, CALENDAR_OPTION]
-      : TABLE_AND_GRID_OPTIONS;
+    const { t } = i18n;
+    const resolvedExportLabel = exportLabel ?? t("browse.exportExcel");
+    const viewOptions = resolveViewOptions(t, allowCalendarView);
 
     const calendarScopeOptions = resolveCalendarScopeOptions(
+      t,
       showCalendarDayOption,
       showCalendarYearOption,
     );
@@ -265,7 +275,7 @@ export function createBrowseListControls(react: ReactElementApi) {
             onClick: onExportToExcel,
             disabled: exportDisabled,
           },
-          exportLabel,
+          resolvedExportLabel,
         ),
       );
     }
@@ -278,7 +288,7 @@ export function createBrowseListControls(react: ReactElementApi) {
             key: "view-switch",
             className: "browse-view-switch",
             role: "group",
-            "aria-label": viewAriaLabel ?? `${heading} view`,
+            "aria-label": viewAriaLabel ?? t("browse.viewAria", { heading }),
           },
           ...viewOptions.map((option) =>
             react.createElement(
@@ -305,7 +315,8 @@ export function createBrowseListControls(react: ReactElementApi) {
             key: "calendar-scope-switch",
             className: "browse-view-switch browse-calendar-scope-switch",
             role: "group",
-            "aria-label": calendarScopeAriaLabel ?? `${heading} calendar scope`,
+            "aria-label":
+              calendarScopeAriaLabel ?? t("browse.calendarScopeAria", { heading }),
           },
           ...calendarScopeOptions.map((option) =>
             react.createElement(
@@ -377,7 +388,11 @@ export function createBrowseListControls(react: ReactElementApi) {
             className: "browse-paging-size",
             htmlFor: "browse-page-size",
           },
-          react.createElement("span", null, paging.pageSizeLabel ?? "Rows per page"),
+          react.createElement(
+            "span",
+            null,
+            paging.pageSizeLabel ?? t("browse.rowsPerPage"),
+          ),
           react.createElement(
             "select",
             {
@@ -385,7 +400,7 @@ export function createBrowseListControls(react: ReactElementApi) {
               className: "filter-select",
               value: String(pageSize),
               disabled: !paging.onPageSizeChange,
-              "aria-label": paging.pageSizeLabel ?? "Rows per page",
+              "aria-label": paging.pageSizeLabel ?? t("browse.rowsPerPage"),
               onChange: (event: { target: { value: string } }) => {
                 const nextSize = Number(event.target.value);
                 if (!Number.isFinite(nextSize) || nextSize < 1) {
@@ -407,10 +422,18 @@ export function createBrowseListControls(react: ReactElementApi) {
           "span",
           { key: "range", className: "browse-paging-range" },
           totalCount === 0
-            ? "No rows"
+            ? t("browse.noRows")
             : mode === "scroll"
-              ? `Loaded ${rangeStart === 0 ? 0 : rangeStart}–${rangeEnd} of ${totalCount}`
-              : `Showing ${rangeStart}–${rangeEnd} of ${totalCount}`,
+              ? t("browse.loadedRange", {
+                  start: rangeStart === 0 ? 0 : rangeStart,
+                  end: rangeEnd,
+                  total: totalCount,
+                })
+              : t("browse.showingRange", {
+                  start: rangeStart,
+                  end: rangeEnd,
+                  total: totalCount,
+                }),
         ),
       ];
 
@@ -427,12 +450,15 @@ export function createBrowseListControls(react: ReactElementApi) {
                 disabled: !canGoPrev,
                 onClick: () => paging.onPageIndexChange(Math.max(0, safePageIndex - 1)),
               },
-              "Previous",
+              t("common.previous"),
             ),
             react.createElement(
               "span",
               { className: "browse-paging-page" },
-              `Page ${safePageIndex + 1} of ${pageCount}`,
+              t("browse.pageOf", {
+                page: safePageIndex + 1,
+                pageCount,
+              }),
             ),
             react.createElement(
               "button",
@@ -443,7 +469,7 @@ export function createBrowseListControls(react: ReactElementApi) {
                 onClick: () =>
                   paging.onPageIndexChange(Math.min(pageCount - 1, safePageIndex + 1)),
               },
-              "Next",
+              t("common.next"),
             ),
           ),
         );
@@ -452,7 +478,11 @@ export function createBrowseListControls(react: ReactElementApi) {
           react.createElement(
             "span",
             { key: "scroll-hint", className: "browse-paging-hint" },
-            canLoadMore ? "Scroll to load more" : totalCount === 0 ? "" : "All pages loaded",
+            canLoadMore
+              ? t("browse.scrollToLoadMore")
+              : totalCount === 0
+                ? ""
+                : t("browse.allPagesLoaded"),
           ),
         );
       }
@@ -462,7 +492,7 @@ export function createBrowseListControls(react: ReactElementApi) {
         {
           className: "browse-paging",
           role: "navigation",
-          "aria-label": paging.ariaLabel ?? `${heading} paging`,
+          "aria-label": paging.ariaLabel ?? t("browse.pagingAria", { heading }),
         },
         ...pagingChildren,
       );

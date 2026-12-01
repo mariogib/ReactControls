@@ -9,6 +9,7 @@ import {
   isSystemAdministratorUser,
 } from "@lunarq/frontend-shared";
 import { snippetCode, type HelpGroup } from "./types";
+import { useShowcaseI18n } from "../i18n";
 
 const Button = createButton(React);
 const SessionInfo = createSessionInfo(React);
@@ -33,9 +34,10 @@ const mockUserManager = {
 };
 
 function SessionInfoExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
-      <p className="showcase-copy">Session dropdown used in the admin top bar.</p>
+      <p className="showcase-copy">{t("helpex.admin.sessionIntro")}</p>
       <div className="showcase-help-session-host">
         <SessionInfo
           userManager={mockUserManager}
@@ -58,6 +60,7 @@ function SessionInfoExample() {
 }
 
 function UseAdminUserExample() {
+  const { t } = useShowcaseI18n();
   const { userName, userEmail } = useAdminUser(async () => ({
     name: "Ava Patel",
     email: "ava@lunarq.com",
@@ -66,13 +69,14 @@ function UseAdminUserExample() {
   return (
     <StatusMessage
       tone="info"
-      title={userName || "Loading user…"}
-      detail={userEmail || "Resolving admin display identity"}
+      title={userName || t("common.loading")}
+      detail={userEmail || t("helpex.admin.resolvingIdentity")}
     />
   );
 }
 
 function SessionAccessExample() {
+  const { t } = useShowcaseI18n();
   const user = {
     profile: {
       roles: ["system administrator", "editor"],
@@ -85,22 +89,23 @@ function SessionAccessExample() {
     <div className="showcase-stack" style={{ padding: 0 }}>
       <StatusMessage
         tone={isAdmin ? "success" : "warning"}
-        title={isAdmin ? "System administrator" : "Standard user"}
-        detail={`Roles: ${roles.join(", ")}`}
+        title={isAdmin ? t("helpex.admin.systemAdministrator") : t("helpex.admin.standardUser")}
+        detail={t("helpex.admin.roles", { roles: roles.join(", ") })}
       />
       <Button variant="secondary" onClick={() => undefined}>
-        Access helpers are pure functions
+        {t("helpex.admin.pureFunctions")}
       </Button>
     </div>
   );
 }
 
 function FluentNavIconsExample() {
+  const { t } = useShowcaseI18n();
   const entries = Object.entries(fluentIcons) as Array<[string, React.ReactNode]>;
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <p className="showcase-copy">
-        Fluent outline glyphs for admin nav. Swap these in when look-and-feel is Fluent.
+        {t("helpex.admin.fluentIntro")}
       </p>
       <div className="showcase-action-row">
         {entries.map(([name, icon]) => (
@@ -115,12 +120,13 @@ function FluentNavIconsExample() {
 }
 
 function AdminShellExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <StatusMessage
         tone="info"
         title="AdminShell"
-        detail="This showcase is already wrapped in createAdminShell. Use the top-bar arrow to hide or show the sidebar. Content refresh remounts outlet children after onContentRefresh."
+        detail={t("helpex.admin.shellDetail")}
       />
       <pre className="showcase-code-block">{`const AdminShell = createAdminShell(React, NavLink);
 const fluentIcons = createFluentNavIcons(React);

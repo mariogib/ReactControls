@@ -27,6 +27,7 @@ import type {
   DataTableSortControls,
   DataTableSortState,
 } from "./createDataTable.js";
+import { getDefaultI18n, type I18nApi } from "../i18n/index.js";
 
 /** Max rows fetched for Excel export of a remote filtered list. */
 export const REMOTE_BROWSE_EXPORT_CAP = 5_000;
@@ -116,10 +117,12 @@ export type RemoteAnalysisDetailBrowseProps<T> = {
   pageSize?: number;
   pageSizeOptions?: number[];
   exportRowCap?: number;
+  /** Locale + translator. Defaults to English package catalog. */
+  i18n?: I18nApi;
 };
 
-function statusLabel(value: string): string {
-  return value === STATUS_FILTER_NONE ? "None" : value;
+function statusLabel(value: string, noneLabel: string): string {
+  return value === STATUS_FILTER_NONE ? noneLabel : value;
 }
 
 function normalizeStatusValue(value: string | null | undefined): string {
@@ -140,9 +143,9 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
   } = deps;
 
   return function RemoteAnalysisDetailBrowse<T>({
-    heading = "Detail data",
+    heading,
     showHeading = true,
-    searchPlaceholder = "Search…",
+    searchPlaceholder,
     filterKey,
     fetchPage,
     getStatusValue,
@@ -153,8 +156,8 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
     toExportRow,
     renderTable,
     renderGrid,
-    emptyMessage = "No detail rows match the current search.",
-    emptySourceMessage = "No detail data in this range.",
+    emptyMessage,
+    emptySourceMessage,
     embedded = false,
     filters = [],
     filtersExtra,
@@ -165,7 +168,16 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
     pageSize: initialPageSize = 25,
     pageSizeOptions = [10, 25, 50, 100],
     exportRowCap = REMOTE_BROWSE_EXPORT_CAP,
+    i18n = getDefaultI18n(),
   }: RemoteAnalysisDetailBrowseProps<T>) {
+    const { t } = i18n;
+    const resolvedHeading = heading ?? t("browse.detailHeading");
+    const resolvedSearchPlaceholder =
+      searchPlaceholder ?? t("browse.searchEllipsis");
+    const resolvedEmptyMessage = emptyMessage ?? t("browse.emptyFiltered");
+    const resolvedEmptySourceMessage =
+      emptySourceMessage ?? t("browse.emptySource");
+    const noneLabel = t("browse.statusNone");
     const [viewMode, setViewMode] = useState<BrowseViewMode>("table");
     const [searchValue, setSearchValue] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -263,7 +275,9 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
           if (cause instanceof DOMException && cause.name === "AbortError") {
             return;
           }
-          setError(cause instanceof Error ? cause.message : "Failed to load page");
+          setError(
+            cause instanceof Error ? cause.message : t("browse.failedLoadPage"),
+          );
           setReady(true);
         } finally {
           inFlightRef.current.delete(targetPage);
@@ -272,7 +286,7 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
           }
         }
       },
-      [debouncedSearch, pageSize, pagingMode, sort, statusFilter],
+      [debouncedSearch, pageSize, pagingMode, sort, statusFilter, t],
     );
 
     const sortToken = sort ? `${sort.columnId}:${sort.direction}` : "";
@@ -324,19 +338,24 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
         values.add(normalizeStatusValue(getStatusValue(row)));
       }
       return [...values]
-        .sort((a, b) => statusLabel(a).localeCompare(statusLabel(b)))
-        .map((value) => ({ value, label: statusLabel(value) }));
-    }, [cachedRows, getStatusValue, statusOptions]);
+        .sort((a, b) =>
+          statusLabel(a, noneLabel).localeCompare(statusLabel(b, noneLabel)),
+        )
+        .map((value) => ({ value, label: statusLabel(value, noneLabel) }));
+    }, [cachedRows, getStatusValue, noneLabel, statusOptions]);
 
     const browseFilters = useMemo(() => {
       const next: BrowseFilterConfig[] = [];
       if (getStatusValue) {
         next.push({
           id: "browse-status-filter",
-          label: "Status",
+          label: t("common.status"),
           value: statusFilter,
           onChange: setStatusFilter,
-          options: [{ value: "", label: "All statuses" }, ...derivedStatusOptions],
+          options: [
+            { value: "", label: t("browse.allStatuses") },
+            ...derivedStatusOptions,
+          ],
         });
       }
       next.push(...filters);
@@ -394,7 +413,7 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
           data: rows.map(toExportRow),
         });
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : "Export failed");
+        setError(cause instanceof Error ? cause.message : t("browse.exportFailed"));
       } finally {
         setExporting(false);
       }
@@ -404,6 +423,7 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
       exportTitle,
       exporting,
       fetchAllMatchingRows,
+      t,
       toExportRow,
       totalCount,
     ]);
@@ -419,7 +439,7 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
     const content = (
       <>
         <BrowseListControls
-          heading={heading}
+          heading={resolvedHeading}
           showHeading={showHeading}
           viewMode={activeViewMode}
           onViewModeChange={(next: BrowseViewMode) => {
@@ -431,11 +451,14 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
           }}
           allowCalendarView={allowCalendarView}
           searchValue={searchValue}
-          searchPlaceholder={searchPlaceholder}
+          searchPlaceholder={resolvedSearchPlaceholder}
           onSearchChange={setSearchValue}
           filters={browseFilters}
+          i18n={i18n}
           onExportToExcel={() => void onExportToExcel()}
-          exportLabel={exporting ? "Exporting…" : "Export to Excel"}
+          exportLabel={
+            exporting ? t("browse.exporting") : t("browse.exportExcel")
+          }
           exportDisabled={totalCount === 0 || exporting}
           customControls={customControls}
           paging={{
@@ -459,11 +482,16 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
 
         <p className="section-meta">
           {exporting
-            ? "Exporting filtered rows…"
+            ? t("browse.exportingRows")
             : loadingPage
-              ? "Loading page…"
-              : `Showing ${formatNumber(visibleRows.length)} on screen · ${formatNumber(totalCount)} match`}
-          {statusFilter ? ` · status=${statusLabel(statusFilter)}` : ""}
+              ? t("browse.loadingPage")
+              : t("browse.showingRemote", {
+                  visible: formatNumber(visibleRows.length),
+                  total: formatNumber(totalCount),
+                })}
+          {statusFilter
+            ? ` · status=${statusLabel(statusFilter, noneLabel)}`
+            : ""}
           {sort ? ` · sort=${sort.columnId}:${sort.direction}` : ""}
           {filters
             .filter((filter) => filter.value && filter.value !== "__custom__")
@@ -474,9 +502,15 @@ export function createRemoteAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps)
         {error ? (
           <EmptyState message={error} />
         ) : !ready || loadingPage ? (
-          <EmptyState message="Loading…" />
+          <EmptyState message={t("common.loading")} />
         ) : totalCount === 0 ? (
-          <EmptyState message={debouncedSearch || statusFilter ? emptyMessage : emptySourceMessage} />
+          <EmptyState
+            message={
+              debouncedSearch || statusFilter
+                ? resolvedEmptyMessage
+                : resolvedEmptySourceMessage
+            }
+          />
         ) : activeViewMode === "grid" ? (
           <div className="analysis-browse-grid">{renderGrid(visibleRows)}</div>
         ) : (

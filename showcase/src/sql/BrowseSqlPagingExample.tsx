@@ -19,6 +19,7 @@ import {
   type BrowseSqlQueryMeta,
   type OrderLineRow,
 } from "./browseSqlPagingDb";
+import { useShowcaseI18n } from "../i18n";
 
 const BrowseListControls = createBrowseListControls(React);
 const BrowseScrollSentinel = createBrowseScrollSentinel(React);
@@ -27,15 +28,19 @@ const StatusBadge = createStatusBadge(React);
 
 type PageCache = Map<number, OrderLineRow[]>;
 
-const SQL_TABLE_HEADERS = [
-  { id: "orderId", header: "Order", sortable: true },
-  { id: "customerName", header: "Customer", sortable: true },
-  { id: "regionName", header: "Region", sortable: true },
-  { id: "productName", header: "Product", sortable: true },
-  { id: "qty", header: "Qty", sortable: true },
-  { id: "lineTotal", header: "Total", sortable: true },
-  { id: "orderStatus", header: "Status", sortable: true },
-];
+type TranslateFn = ReturnType<typeof useShowcaseI18n>["t"];
+
+function getSqlTableHeaders(t: TranslateFn) {
+  return [
+    { id: "orderId", header: t("helpex.sql.col.order"), sortable: true },
+    { id: "customerName", header: t("helpex.sql.col.customer"), sortable: true },
+    { id: "regionName", header: t("helpex.field.region"), sortable: true },
+    { id: "productName", header: t("helpex.sql.col.product"), sortable: true },
+    { id: "qty", header: t("helpex.sql.col.qty"), sortable: true },
+    { id: "lineTotal", header: t("helpex.sql.col.total"), sortable: true },
+    { id: "orderStatus", header: t("browse.col.status"), sortable: true },
+  ];
+}
 
 /**
  * Showcase: SQLite (sql.js) large joined query with load-once page cache.
@@ -43,6 +48,9 @@ const SQL_TABLE_HEADERS = [
  * current filter + sort. Changing sort clears the cache and re-queries.
  */
 export function BrowseSqlPagingExample() {
+  const { t } = useShowcaseI18n();
+  const tRef = React.useRef(t);
+  tRef.current = t;
   const [ready, setReady] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [viewMode, setViewMode] = React.useState<"table" | "grid" | "calendar">("table");
@@ -104,7 +112,7 @@ export function BrowseSqlPagingExample() {
         setError(null);
       } catch (cause) {
         if (!cancelled) {
-          setError(cause instanceof Error ? cause.message : "Failed to open SQLite database");
+          setError(cause instanceof Error ? cause.message : tRef.current("helpex.sql.errorOpen"));
         }
       }
     })();
@@ -157,7 +165,7 @@ export function BrowseSqlPagingExample() {
         );
       } catch (cause) {
         if (requestId === requestIdRef.current) {
-          setError(cause instanceof Error ? cause.message : "Page query failed");
+          setError(cause instanceof Error ? cause.message : tRef.current("helpex.sql.errorPage"));
         }
       } finally {
         inFlightRef.current.delete(targetPage);
@@ -203,7 +211,7 @@ export function BrowseSqlPagingExample() {
   if (error) {
     return (
       <div className="showcase-browse-surface">
-        <p className="showcase-browse-meta">SQLite demo failed: {error}</p>
+        <p className="showcase-browse-meta">{t("helpex.sql.failed", { error })}</p>
       </div>
     );
   }
@@ -212,7 +220,7 @@ export function BrowseSqlPagingExample() {
     return (
       <div className="showcase-browse-surface">
         <p className="showcase-browse-meta">
-          Seeding in-browser SQLite (~4.8k joined order lines across 5 tables)…
+          {t("helpex.sql.seeding")}
         </p>
       </div>
     );
@@ -221,18 +229,18 @@ export function BrowseSqlPagingExample() {
   return (
     <div className="showcase-browse-surface showcase-sql-paging">
       <BrowseListControls
-        heading="Order lines (SQLite join)"
+        heading={t("helpex.sql.heading")}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         allowCalendarView={false}
         searchValue={searchValue}
-        searchPlaceholder="Search customer, product, SKU, region..."
+        searchPlaceholder={t("helpex.sql.search")}
         onSearchChange={setSearchValue}
         onExportToExcel={() => undefined}
         filters={[
           {
             id: "sql-paging-mode",
-            label: "Paging mode",
+            label: t("helpex.browse.pagingMode"),
             value: pagingMode,
             onChange: (value) => {
               setPagingMode(
@@ -240,22 +248,22 @@ export function BrowseSqlPagingExample() {
               );
             },
             options: [
-              { value: "lazy", label: "Lazy pages (load once)" },
-              { value: "pages", label: "Pages (also cached here)" },
-              { value: "scroll", label: "Scroll load once" },
+              { value: "lazy", label: t("helpex.sql.mode.lazy") },
+              { value: "pages", label: t("helpex.sql.mode.pages") },
+              { value: "scroll", label: t("helpex.sql.mode.scroll") },
             ],
           },
           {
             id: "sql-status-filter",
-            label: "Order status",
+            label: t("helpex.sql.orderStatus"),
             value: statusFilter,
             onChange: setStatusFilter,
             options: [
-              { value: "", label: "All statuses" },
-              { value: "open", label: "open" },
-              { value: "paid", label: "paid" },
-              { value: "shipped", label: "shipped" },
-              { value: "cancelled", label: "cancelled" },
+              { value: "", label: t("browse.allStatuses") },
+              { value: "open", label: t("helpex.sql.status.open") },
+              { value: "paid", label: t("helpex.sql.status.paid") },
+              { value: "shipped", label: t("helpex.sql.status.shipped") },
+              { value: "cancelled", label: t("helpex.sql.status.cancelled") },
             ],
           },
         ]}
@@ -274,17 +282,23 @@ export function BrowseSqlPagingExample() {
       />
 
       <p className="showcase-browse-meta">
-        {loadingPage ? "Querying SQLite…" : "Ready"} · {totalCount.toLocaleString()} matching
-        lines · loaded [{[...loadedPages].sort((a, b) => a - b).join(", ")}] · cached pages{" "}
-        {pageCache.size}/{pageCount}
-        {sort ? ` · sort=${sort.columnId}:${sort.direction}` : ""}. Click a column header to sort
-        (clears cache). Revisit a page — no second SELECT for the same sort.
+        {t("helpex.sql.meta", {
+          state: loadingPage ? t("helpex.sql.querying") : t("helpex.sql.ready"),
+          count: totalCount.toLocaleString(),
+          loaded: [...loadedPages].sort((a, b) => a - b).join(", "),
+          cached: pageCache.size,
+          total: pageCount,
+        })}
+        {sort
+          ? ` · ${t("helpex.browse.sort", { column: sort.columnId, direction: sort.direction })}`
+          : ""}
+        . {t("helpex.sql.metaHint")}
       </p>
 
-      <div className="showcase-sql-log" aria-label="Recent SQL activity">
-        <strong>DB activity (load-once)</strong>
+      <div className="showcase-sql-log" aria-label={t("helpex.sql.logAria")}>
+        <strong>{t("helpex.sql.logTitle")}</strong>
         <ul>
-          {queryLog.length === 0 ? <li>No queries yet</li> : null}
+          {queryLog.length === 0 ? <li>{t("helpex.sql.noQueries")}</li> : null}
           {queryLog.map((entry) => (
             <li key={entry}>{entry}</li>
           ))}
@@ -319,13 +333,13 @@ export function BrowseSqlPagingExample() {
           <DataTable
             shellClassName="browse-table-shell"
             className="browse-table"
-            headers={SQL_TABLE_HEADERS}
+            headers={getSqlTableHeaders(t)}
             sort={sort}
             onSortChange={setSort}
           >
             {visibleRows.length === 0 ? (
               <tr>
-                <td colSpan={7}>{loadingPage ? "Loading page…" : "No rows"}</td>
+                <td colSpan={7}>{loadingPage ? t("browse.loadingPage") : t("browse.noRows")}</td>
               </tr>
             ) : (
               visibleRows.map((row) => (

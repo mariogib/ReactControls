@@ -1,3 +1,5 @@
+import { getDefaultI18n, type I18nApi } from "../i18n/index.js";
+
 type ReactNodeLike = any;
 type SetStateAction<T> = T | ((previousState: T) => T);
 type Dispatch<T> = (value: SetStateAction<T>) => void;
@@ -25,6 +27,7 @@ export interface ReportLayoutProps {
   filters?: ReactNodeLike;
   loading?: boolean;
   error?: string | null;
+  i18n?: I18nApi;
 }
 
 type ExportHandlers = {
@@ -44,7 +47,9 @@ export function createReportLayout(react: ReactReportLayoutApi, { exportToExcel,
     filters,
     loading = false,
     error = null,
+    i18n = getDefaultI18n(),
   }: ReportLayoutProps) {
+    const { t } = i18n;
     const [exporting, setExporting] = react.useState(false);
     const [exportError, setExportError] = react.useState<string | null>(null);
 
@@ -116,10 +121,10 @@ export function createReportLayout(react: ReactReportLayoutApi, { exportToExcel,
               className: "export-btn excel-btn",
               onClick: handleExportExcel,
               disabled: exporting || loading || data.length === 0,
-              title: "Export to Excel",
+              title: t("report.exportExcel"),
               type: "button",
             },
-            "📊 Export Excel",
+            t("report.exportExcelButton"),
           ),
           react.createElement(
             "button",
@@ -127,10 +132,10 @@ export function createReportLayout(react: ReactReportLayoutApi, { exportToExcel,
               className: "export-btn pdf-btn",
               onClick: handleExportPDF,
               disabled: exporting || loading || data.length === 0,
-              title: "Export to PDF",
+              title: t("report.exportPdf"),
               type: "button",
             },
-            "📄 Export PDF",
+            t("report.exportPdfButton"),
           ),
         ),
       ),
@@ -144,7 +149,7 @@ export function createReportLayout(react: ReactReportLayoutApi, { exportToExcel,
             "div",
             { className: "report-loading" },
             react.createElement("div", { className: "spinner" }),
-            react.createElement("p", null, "Loading report data..."),
+            react.createElement("p", null, t("report.loading")),
           )
         : react.createElement("div", { className: "report-content" }, children),
       !loading && !error && data.length === 0
@@ -152,15 +157,25 @@ export function createReportLayout(react: ReactReportLayoutApi, { exportToExcel,
             "div",
             { className: "empty-state" },
             react.createElement("p", { className: "empty-icon" }, "📭"),
-            react.createElement("p", null, "No data available for this report"),
+            react.createElement("p", null, t("report.empty")),
           )
         : null,
       !loading && !error && data.length > 0
         ? react.createElement(
             "div",
             { className: "report-footer" },
-            react.createElement("p", { className: "report-count" }, `Total records: ${data.length}`),
-            react.createElement("p", { className: "report-timestamp" }, `Generated: ${new Date().toLocaleString()}`),
+            react.createElement(
+              "p",
+              { className: "report-count" },
+              t("report.totalRecords", { count: data.length }),
+            ),
+            react.createElement(
+              "p",
+              { className: "report-timestamp" },
+              t("report.generated", {
+                timestamp: i18n.formatDateTime(new Date()),
+              }),
+            ),
           )
         : null,
     );

@@ -52,7 +52,8 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: "utils",
     title: "Utils",
-    description: "Formatting, date/time, Excel/PDF export, runtime URL, and collection helpers.",
+    description:
+      "i18n catalogs, formatting, date/time, Excel/PDF export, runtime URL, and collection helpers.",
     groups: UTILS_HELP_GROUPS,
   },
 ];

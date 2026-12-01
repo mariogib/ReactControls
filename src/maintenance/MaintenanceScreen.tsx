@@ -1,35 +1,40 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { createFluentNavIcon, createFluentNavIcons } from "../admin/fluentNavIcons.js";
+import { getDefaultI18n, type I18nApi } from "../i18n/index.js";
 
 export interface MaintenanceScreenProps {
   apiEndpoint: string;
   lastCheck: Date;
   checkAttempts: number;
   error?: string;
+  i18n?: I18nApi;
 }
 
 const navIcons = createFluentNavIcons(React);
-const refreshIcon = createFluentNavIcon(
-  React,
-  ["M15.5 6.5A6.5 6.5 0 1 0 16 10", "M13.25 3.75 15.5 6.5 12.75 7.75"],
-  "Auto-recovery",
-);
-const tipIcon = createFluentNavIcon(
-  React,
-  [
-    "M10 3.5a4.75 4.75 0 0 1 2.85 8.55c-.55.4-.85.95-.85 1.55V14.5H8v-.9c0-.6-.3-1.15-.85-1.55A4.75 4.75 0 0 1 10 3.5Z",
-    "M8.25 16.25h3.5",
-  ],
-  "Tip",
-);
 
 export function MaintenanceScreen({
   apiEndpoint,
   lastCheck,
   checkAttempts,
+  i18n = getDefaultI18n(),
 }: MaintenanceScreenProps) {
+  const { t, locale } = i18n;
   const [dots, setDots] = useState("");
+
+  const refreshIcon = createFluentNavIcon(
+    React,
+    ["M15.5 6.5A6.5 6.5 0 1 0 16 10", "M13.25 3.75 15.5 6.5 12.75 7.75"],
+    t("maintenance.autoRecoveryIcon"),
+  );
+  const tipIcon = createFluentNavIcon(
+    React,
+    [
+      "M10 3.5a4.75 4.75 0 0 1 2.85 8.55c-.55.4-.85.95-.85 1.55V14.5H8v-.9c0-.6-.3-1.15-.85-1.55A4.75 4.75 0 0 1 10 3.5Z",
+      "M8.25 16.25h3.5",
+    ],
+    t("maintenance.tipIcon"),
+  );
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -39,7 +44,8 @@ export function MaintenanceScreen({
     return () => window.clearInterval(interval);
   }, []);
 
-  const formattedLastCheck = lastCheck.toLocaleTimeString("en-US", {
+  const formatLocale = locale === "en" || locale.startsWith("en-") ? "en-US" : locale;
+  const formattedLastCheck = lastCheck.toLocaleTimeString(formatLocale, {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
@@ -54,32 +60,35 @@ export function MaintenanceScreen({
             {navIcons.maintenance}
           </div>
 
-          <h1 className="maintenance-title">Services Under Maintenance</h1>
+          <h1 className="maintenance-title">{t("maintenance.title")}</h1>
 
           <p className="maintenance-description">
-            We&apos;re currently experiencing connectivity issues with our backend services.
+            {t("maintenance.description")}
             <br />
-            Don&apos;t worry, we&apos;re automatically checking for restoration.
+            {t("maintenance.descriptionFollow")}
           </p>
 
           <div className="connection-status">
             <div className="status-header">
               <span className="status-indicator"></span>
-              <span className="status-label">Connection Status</span>
-              <span className="status-value">Checking{dots}</span>
+              <span className="status-label">{t("maintenance.connectionStatus")}</span>
+              <span className="status-value">
+                {t("maintenance.checking")}
+                {dots}
+              </span>
             </div>
 
             <div className="status-details">
               <div className="status-row">
-                <span className="status-key">API Endpoint:</span>
+                <span className="status-key">{t("maintenance.apiEndpoint")}</span>
                 <span className="status-endpoint">{apiEndpoint}</span>
               </div>
               <div className="status-row">
-                <span className="status-key">Last Check:</span>
+                <span className="status-key">{t("maintenance.lastCheck")}</span>
                 <span className="status-time">{formattedLastCheck}</span>
               </div>
               <div className="status-row">
-                <span className="status-key">Check Attempts:</span>
+                <span className="status-key">{t("maintenance.checkAttempts")}</span>
                 <span className="status-count">{checkAttempts}</span>
               </div>
             </div>
@@ -91,10 +100,8 @@ export function MaintenanceScreen({
                 {refreshIcon}
               </div>
               <div className="info-box-content">
-                <h3 className="info-box-title">Auto-Recovery</h3>
-                <p className="info-box-text">
-                  We&apos;re checking every 5 seconds. You&apos;ll be redirected automatically when services are back.
-                </p>
+                <h3 className="info-box-title">{t("maintenance.autoRecoveryTitle")}</h3>
+                <p className="info-box-text">{t("maintenance.autoRecoveryText")}</p>
               </div>
             </div>
 
@@ -103,26 +110,22 @@ export function MaintenanceScreen({
                 {tipIcon}
               </div>
               <div className="info-box-content">
-                <h3 className="info-box-title">What to Do?</h3>
-                <p className="info-box-text">
-                  Just wait here. No need to refresh. We&apos;ll take you back when ready.
-                </p>
+                <h3 className="info-box-title">{t("maintenance.whatToDoTitle")}</h3>
+                <p className="info-box-text">{t("maintenance.whatToDoText")}</p>
               </div>
             </div>
           </div>
 
           <div className="possible-causes">
-            <h3 className="causes-title">Possible Causes:</h3>
+            <h3 className="causes-title">{t("maintenance.causesTitle")}</h3>
             <ul className="causes-list">
-              <li>Backend API services are being updated or restarted</li>
-              <li>Network connectivity issues between client and server</li>
-              <li>Server is temporarily unavailable for maintenance</li>
+              <li>{t("maintenance.cause1")}</li>
+              <li>{t("maintenance.cause2")}</li>
+              <li>{t("maintenance.cause3")}</li>
             </ul>
           </div>
 
-          <p className="maintenance-footer">
-            If this persists for more than a few minutes, please contact your system administrator.
-          </p>
+          <p className="maintenance-footer">{t("maintenance.footer")}</p>
 
           <div className="loading-dots">
             <span className="dot"></span>

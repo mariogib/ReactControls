@@ -17,3 +17,4 @@ export * from "./auth/index.js";
 export * from "./maintenance/index.js";
 export * from "./runtimeUrls.js";
 export * from "./utils/index.js";
+export * from "./i18n/index.js";

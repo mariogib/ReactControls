@@ -1,3 +1,5 @@
+import { getDefaultI18n, type I18nApi } from "../i18n/index.js";
+
 type ReactNodeLike = any;
 
 interface ReactElementApi {
@@ -25,6 +27,7 @@ export interface ChartCardProps {
   /** Label for the open-analysis chip when `to` is set. */
   openLabel?: string;
   className?: string;
+  i18n?: I18nApi;
 }
 
 export function createChartCard(react: ReactElementApi, Card: CardComponent) {
@@ -34,9 +37,11 @@ export function createChartCard(react: ReactElementApi, Card: CardComponent) {
     to,
     onNavigate,
     height = 220,
-    openLabel = "Open analysis",
+    openLabel,
     className = "",
+    i18n = getDefaultI18n(),
   }: ChartCardProps) {
+    const resolvedOpenLabel = openLabel ?? i18n.t("browse.openAnalysis");
     const isLink = Boolean(to && onNavigate);
     const cardClassName = ["chart-card", isLink ? "chart-card--link" : "", className]
       .filter(Boolean)
@@ -56,7 +61,7 @@ export function createChartCard(react: ReactElementApi, Card: CardComponent) {
           ? react.createElement(
               "span",
               { className: "chart-card-open" },
-              openLabel,
+              resolvedOpenLabel,
               react.createElement(
                 "span",
                 { className: "chart-card-open-arrow", "aria-hidden": true },

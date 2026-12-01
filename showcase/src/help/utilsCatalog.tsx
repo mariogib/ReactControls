@@ -1,6 +1,7 @@
 import React from "react";
 import {
   createButton,
+  createI18n,
   createStatusMessage,
   exportToExcel,
   exportToPdf,
@@ -19,6 +20,7 @@ import {
   truncateText,
 } from "@lunarq/frontend-shared";
 import { snippetCode, type HelpGroup } from "./types";
+import { useShowcaseI18n } from "../i18n";
 
 const Button = createButton(React);
 const StatusMessage = createStatusMessage(React);
@@ -59,13 +61,14 @@ function DateTimeUtilsExample() {
 }
 
 function ExportUtilsExample() {
+  const { t } = useShowcaseI18n();
   const rows = [
     { campaign: "Summer Launch", budget: 12500 },
     { campaign: "Loyalty Push", budget: 8200 },
   ];
   const columns = [
-    { header: "Campaign", key: "campaign" },
-    { header: "Budget", key: "budget" },
+    { header: t("helpex.table.campaign"), key: "campaign" },
+    { header: t("section.popup.budget"), key: "budget" },
   ];
   const [message, setMessage] = React.useState<string | null>(null);
 
@@ -81,10 +84,10 @@ function ExportUtilsExample() {
               columns,
               data: rows,
             });
-            setMessage("Excel download started");
+            setMessage(t("helpex.utils.excelStarted"));
           }}
         >
-          Export Excel
+          {t("helpex.utils.exportExcel")}
         </Button>
         <Button
           variant="secondary"
@@ -96,13 +99,13 @@ function ExportUtilsExample() {
               columns,
               data: rows,
             });
-            setMessage("PDF download started");
+            setMessage(t("helpex.utils.pdfStarted"));
           }}
         >
-          Export PDF
+          {t("helpex.utils.exportPdf")}
         </Button>
       </div>
-      {message ? <StatusMessage tone="success" title="Export" detail={message} /> : null}
+      {message ? <StatusMessage tone="success" title={t("helpex.utils.exportTitle")} detail={message} /> : null}
     </div>
   );
 }
@@ -132,7 +135,62 @@ function RuntimeUrlsExample() {
   );
 }
 
+function I18nExample() {
+  const { t } = useShowcaseI18n();
+  const en = createI18n("en");
+  const af = createI18n("af");
+  return (
+    <div className="showcase-stack" style={{ padding: 0 }}>
+      <StatusMessage
+        tone="info"
+        title="createI18n"
+        detail={t("helpex.utils.i18nDetail")}
+      />
+      <pre className="showcase-code-block">
+        {JSON.stringify(
+          {
+            en: {
+              export: en.t("browse.exportExcel"),
+              previous: en.t("common.previous"),
+              number: en.formatNumber(1234.5),
+            },
+            af: {
+              export: af.t("browse.exportExcel"),
+              previous: af.t("common.previous"),
+              number: af.formatNumber(1234.5),
+            },
+          },
+          null,
+          2,
+        )}
+      </pre>
+    </div>
+  );
+}
+
 export const UTILS_HELP_GROUPS: HelpGroup[] = [
+  {
+    id: "i18n",
+    eyebrow: "Utils",
+    title: "Internationalization",
+    items: [
+      {
+        id: "createI18n",
+        title: "createI18n & message catalogs",
+        description:
+          "Lightweight catalogs (en + af + zu) with t(), mergeMessages, and locale-aware formatters. Use the showcase Locale switcher to preview chrome strings.",
+        code: snippetCode(
+          'import { createI18n, setDefaultI18n } from "@lunarq/frontend-shared";',
+          "",
+          `const i18n = createI18n("af");
+setDefaultI18n(i18n);
+i18n.t("browse.exportExcel");
+i18n.formatCurrency(12500.5);`,
+        ),
+        Example: I18nExample,
+      },
+    ],
+  },
   {
     id: "formatting",
     eyebrow: "Utils",

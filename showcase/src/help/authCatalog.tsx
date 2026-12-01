@@ -6,10 +6,12 @@ import {
   createStatusMessage,
 } from "@lunarq/frontend-shared";
 import { snippetCode, type HelpGroup } from "./types";
+import { useShowcaseI18n } from "../i18n";
 
 const StatusMessage = createStatusMessage(React);
 
 function OidcHelpersExample() {
+  const { t } = useShowcaseI18n();
   const config = createOidcRuntimeConfig({
     authority: "https://identity.example.lunarq",
     clientId: "lunarq-admin",
@@ -29,8 +31,8 @@ function OidcHelpersExample() {
     <div className="showcase-stack" style={{ padding: 0 }}>
       <StatusMessage
         tone="info"
-        title="OIDC runtime helpers"
-        detail="Build authority/client settings and normalize callback URLs for local/ngrok/prod."
+        title={t("helpex.auth.oidcTitle")}
+        detail={t("helpex.auth.oidcDetail")}
       />
       <pre className="showcase-code-block">
         {JSON.stringify({ config, base, loopback }, null, 2)}
@@ -40,12 +42,13 @@ function OidcHelpersExample() {
 }
 
 function RequireAuthExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <StatusMessage
         tone="warning"
         title="RequireAuth"
-        detail="Gate routes behind an authenticated OIDC session. On failure it renews or redirects to sign-in."
+        detail={t("helpex.auth.requireDetail")}
       />
       <pre className="showcase-code-block">{`const RequireAuth = createRequireAuth(React, {
   userManager,
@@ -65,12 +68,13 @@ function RequireAuthExample() {
 }
 
 function AuthCallbackExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <StatusMessage
         tone="info"
         title="AuthCallback"
-        detail="Handle sign-in / sign-out redirect callbacks, then navigate into the app."
+        detail={t("helpex.auth.callbackDetail")}
       />
       <pre className="showcase-code-block">{`const AuthCallback = createAuthCallback(React, {
   userManager,

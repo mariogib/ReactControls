@@ -22,6 +22,7 @@ import {
   THEME_LOOK_AND_FEEL_LABELS,
 } from "@lunarq/frontend-shared";
 import { snippetCode, type HelpGroup } from "./types";
+import { useShowcaseI18n } from "../i18n";
 
 const ThemeButton = createThemeButton(React, {
   themes: BUILTIN_THEME_PRESETS,
@@ -31,11 +32,11 @@ const ThemeButton = createThemeButton(React, {
 });
 
 function ThemeButtonExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <p className="showcase-copy">
-        ThemeButton persists the selected preset and switches between LunarQ and Microsoft Fluent
-        look-and-feel groups.
+        {t("helpex.theme.buttonIntro")}
       </p>
       <ThemeButton />
     </div>
@@ -108,6 +109,7 @@ function ResolveThemePresetExample() {
 }
 
 function LookAndFeelGroupingExample() {
+  const { t } = useShowcaseI18n();
   const groups = groupThemePresetsByLookAndFeel(BUILTIN_THEME_PRESETS);
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
@@ -116,7 +118,10 @@ function LookAndFeelGroupingExample() {
           <p className="showcase-copy" style={{ marginBottom: "0.35rem" }}>
             <strong>{group.label}</strong>{" "}
             <span>
-              ({THEME_LOOK_AND_FEEL_LABELS[group.lookAndFeel]} · {group.themes.length} presets)
+              {t("helpex.theme.groupMeta", {
+                label: THEME_LOOK_AND_FEEL_LABELS[group.lookAndFeel],
+                count: group.themes.length,
+              })}
             </span>
           </p>
           <div className="showcase-action-row">

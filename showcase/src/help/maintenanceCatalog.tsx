@@ -1,29 +1,32 @@
 import React from "react";
 import { MaintenanceScreen, createStatusMessage } from "@lunarq/frontend-shared";
 import { snippetCode, type HelpGroup } from "./types";
+import { useShowcaseI18n } from "../i18n";
 
 const StatusMessage = createStatusMessage(React);
 
 function MaintenanceScreenExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-help-maintenance-host">
       <MaintenanceScreen
         apiEndpoint="https://api.example.lunarq/health"
         lastCheck={new Date()}
         checkAttempts={3}
-        error="Connection timed out"
+        error={t("helpex.maintenance.timeout")}
       />
     </div>
   );
 }
 
 function ApiHealthGuardExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <StatusMessage
         tone="info"
         title="ApiHealthGuard"
-        detail="Poll a health endpoint and swap the app for MaintenanceScreen when the API is unavailable."
+        detail={t("helpex.maintenance.healthGuardDetail")}
       />
       <pre className="showcase-code-block">{`import { ApiHealthGuard } from "@lunarq/frontend-shared";
 

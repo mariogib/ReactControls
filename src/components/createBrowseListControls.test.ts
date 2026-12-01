@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createI18n } from "../i18n/index.js";
 import { createBrowseListControls } from "./createBrowseListControls.js";
 import { createFakeReact } from "../testing/fakeReact.js";
 
@@ -216,6 +217,42 @@ test("createBrowseListControls lazy mode uses page navigation", () => {
   const nextButton = nav.children[2] as FakeElement;
   (nextButton.props.onClick as () => void)();
   assert.equal(pageIndex, 1);
+});
+
+test("createBrowseListControls uses Afrikaans catalog labels when i18n is af", () => {
+  const ReactLike = createFakeReact();
+  const BrowseListControls = createBrowseListControls(ReactLike);
+  const i18n = createI18n("af");
+
+  const element = BrowseListControls({
+    heading: "Kompetisies",
+    viewMode: "grid",
+    searchValue: "",
+    searchPlaceholder: "Soek…",
+    onSearchChange: () => undefined,
+    onViewModeChange: () => undefined,
+    onExportToExcel: () => undefined,
+    allowCalendarView: false,
+    i18n,
+  }) as FakeElement;
+
+  const header = element.children[0] as FakeElement;
+  const toolbar = header.children[1] as FakeElement;
+  const viewSwitch = toolbar.children[1] as FakeElement;
+  const labels = viewSwitch.children.map(
+    (child) => (child as FakeElement).children[0],
+  );
+  assert.deepEqual(labels, ["Tabel", "Rooster"]);
+
+  const exportButton = toolbar.children.find(
+    (child) =>
+      child &&
+      typeof child === "object" &&
+      (child as FakeElement).type === "button" &&
+      (child as FakeElement).props.className === "secondary-btn",
+  ) as FakeElement | undefined;
+  assert.ok(exportButton);
+  assert.equal(exportButton.children[0], "Voer uit na Excel");
 });
 
 test("createBrowseListControls scroll mode shows scroll hint", () => {

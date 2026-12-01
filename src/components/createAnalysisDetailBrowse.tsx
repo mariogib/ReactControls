@@ -19,6 +19,7 @@ import {
   type DataTableSortState,
 } from "./createDataTable.js";
 import { exportToExcel, type ExcelColumn } from "../utils/excelExport.js";
+import { getDefaultI18n, type I18nApi } from "../i18n/index.js";
 
 export const STATUS_FILTER_NONE = "__none__";
 
@@ -61,6 +62,8 @@ export type AnalysisDetailBrowseProps<T> = {
   pagingMode?: BrowsePagingMode;
   pageSize?: number;
   pageSizeOptions?: number[];
+  /** Locale + translator. Defaults to English package catalog. */
+  i18n?: I18nApi;
 };
 
 function normalizeStatusValue(value: string | null | undefined): string {
@@ -68,8 +71,8 @@ function normalizeStatusValue(value: string | null | undefined): string {
   return trimmed || STATUS_FILTER_NONE;
 }
 
-function statusLabel(value: string): string {
-  return value === STATUS_FILTER_NONE ? "None" : value;
+function statusLabel(value: string, noneLabel: string): string {
+  return value === STATUS_FILTER_NONE ? noneLabel : value;
 }
 
 function sortToken(sort: DataTableSortState): string {
@@ -86,9 +89,9 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
   } = deps;
 
   return function AnalysisDetailBrowse<T>({
-    heading = "Detail data",
+    heading,
     showHeading = true,
-    searchPlaceholder = "Search detail rows...",
+    searchPlaceholder,
     rows,
     getSearchText,
     getStatusValue,
@@ -100,8 +103,8 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
     renderTable,
     renderGrid,
     getSortValue,
-    emptyMessage = "No detail rows match the current search.",
-    emptySourceMessage = "No detail data in this range.",
+    emptyMessage,
+    emptySourceMessage,
     embedded = false,
     filters = [],
     filterRow,
@@ -110,7 +113,16 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
     pagingMode = "pages",
     pageSize: initialPageSize = 25,
     pageSizeOptions = [10, 25, 50, 100],
+    i18n = getDefaultI18n(),
   }: AnalysisDetailBrowseProps<T>) {
+    const { t } = i18n;
+    const resolvedHeading = heading ?? t("browse.detailHeading");
+    const resolvedSearchPlaceholder =
+      searchPlaceholder ?? t("browse.searchDetail");
+    const resolvedEmptyMessage = emptyMessage ?? t("browse.emptyFiltered");
+    const resolvedEmptySourceMessage =
+      emptySourceMessage ?? t("browse.emptySource");
+    const noneLabel = t("browse.statusNone");
     const [viewMode, setViewMode] = useState<BrowseViewMode>("table");
     const [searchValue, setSearchValue] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
@@ -131,9 +143,11 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
         values.add(normalizeStatusValue(getStatusValue(row)));
       }
       return [...values]
-        .sort((a, b) => statusLabel(a).localeCompare(statusLabel(b)))
-        .map((value) => ({ value, label: statusLabel(value) }));
-    }, [getStatusValue, rows, statusOptions]);
+        .sort((a, b) =>
+          statusLabel(a, noneLabel).localeCompare(statusLabel(b, noneLabel)),
+        )
+        .map((value) => ({ value, label: statusLabel(value, noneLabel) }));
+    }, [getStatusValue, noneLabel, rows, statusOptions]);
 
     const filteredRows = useMemo(() => {
       const query = searchValue.trim().toLowerCase();
@@ -191,15 +205,18 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
       if (getStatusValue) {
         next.push({
           id: "browse-status-filter",
-          label: "Status",
+          label: t("common.status"),
           value: statusFilter,
           onChange: setStatusFilter,
-          options: [{ value: "", label: "All statuses" }, ...derivedStatusOptions],
+          options: [
+            { value: "", label: t("browse.allStatuses") },
+            ...derivedStatusOptions,
+          ],
         });
       }
       next.push(...filters);
       return next;
-    }, [derivedStatusOptions, filters, getStatusValue, statusFilter]);
+    }, [derivedStatusOptions, filters, getStatusValue, statusFilter, t]);
 
     const pageCount = getBrowsePageCount(sortedRows.length, pageSize);
     const nextScrollPage = getNextBrowsePageToLoad(loadedPages, pageCount);
@@ -211,7 +228,7 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
     const content = (
       <>
         <BrowseListControls
-          heading={heading}
+          heading={resolvedHeading}
           showHeading={showHeading}
           viewMode={activeViewMode}
           onViewModeChange={(next: BrowseViewMode) => {
@@ -223,9 +240,10 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
           }}
           allowCalendarView={false}
           searchValue={searchValue}
-          searchPlaceholder={searchPlaceholder}
+          searchPlaceholder={resolvedSearchPlaceholder}
           onSearchChange={setSearchValue}
           filters={browseFilters}
+          i18n={i18n}
           onExportToExcel={() =>
             void exportToExcel({
               filename: exportFilename.endsWith(".xlsx")
@@ -237,7 +255,6 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
               data: sortedRows.map(toExportRow),
             })
           }
-          exportLabel="Export to Excel"
           exportDisabled={sortedRows.length === 0}
           paging={
             enablePaging
@@ -263,9 +280,18 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
 
         <p className="section-meta">
           {enablePaging
-            ? `Showing ${formatNumber(pagedRows.length)} on screen · ${formatNumber(sortedRows.length)} match of ${formatNumber(rows.length)} rows`
-            : `Showing ${formatNumber(sortedRows.length)} of ${formatNumber(rows.length)} rows`}
-          {statusFilter ? ` · status=${statusLabel(statusFilter)}` : ""}
+            ? t("browse.showingPaged", {
+                visible: formatNumber(pagedRows.length),
+                matched: formatNumber(sortedRows.length),
+                total: formatNumber(rows.length),
+              })
+            : t("browse.showingMatched", {
+                matched: formatNumber(sortedRows.length),
+                total: formatNumber(rows.length),
+              })}
+          {statusFilter
+            ? ` · status=${statusLabel(statusFilter, noneLabel)}`
+            : ""}
           {sort ? ` · sort=${sortToken(sort)}` : ""}
           {filters
             .filter((filter) => filter.value && filter.value !== "__custom__")
@@ -274,9 +300,9 @@ export function createAnalysisDetailBrowse(deps: AnalysisDetailBrowseDeps) {
         </p>
 
         {rows.length === 0 ? (
-          <EmptyState message={emptySourceMessage} />
+          <EmptyState message={resolvedEmptySourceMessage} />
         ) : sortedRows.length === 0 ? (
-          <EmptyState message={emptyMessage} />
+          <EmptyState message={resolvedEmptyMessage} />
         ) : activeViewMode === "grid" ? (
           <div className="analysis-browse-grid">{renderGrid(pagedRows)}</div>
         ) : (

@@ -15,6 +15,7 @@ import {
   formatNumber,
 } from "@lunarq/frontend-shared";
 import { factoryCode, snippetCode, type HelpGroup } from "./types";
+import { useShowcaseI18n } from "../i18n";
 
 const Card = createCard(React);
 const ChartCard = createChartCard(React, Card);
@@ -60,27 +61,33 @@ const detailRows: DetailRow[] = [
 ];
 
 function LoadingStateExample() {
-  return <LoadingState label="Loading analysis…" />;
+  const { t } = useShowcaseI18n();
+  return <LoadingState label={t("helpex.analysis.loading")} />;
 }
 
 function MetricSurfacesExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <div className="showcase-action-row">
-        <MetricCard label="Prompts" value="1,284" hint="Last 7 days" />
-        <MetricCard label="Active projects" value="6" />
+        <MetricCard
+          label={t("helpex.analysis.prompts")}
+          value="1,284"
+          hint={t("helpex.analysis.lastSevenDays")}
+        />
+        <MetricCard label={t("helpex.analysis.activeProjects")} value="6" />
       </div>
       <Panel className="stack">
         <p className="showcase-copy" style={{ margin: 0 }}>
-          Panel wraps content on the shared Card surface.
+          {t("helpex.analysis.panelCopy")}
         </p>
       </Panel>
       <TablePanel>
         <table className="browse-table">
           <thead>
             <tr>
-              <th>Project</th>
-              <th>Prompts</th>
+              <th>{t("helpex.analysis.project")}</th>
+              <th>{t("helpex.analysis.prompts")}</th>
             </tr>
           </thead>
           <tbody>
@@ -100,20 +107,21 @@ function MetricSurfacesExample() {
 }
 
 function ChartCardExample() {
+  const { t } = useShowcaseI18n();
   const [opened, setOpened] = React.useState<string | null>(null);
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <ChartCard
-        title="Prompts / day"
+        title={t("helpex.analysis.promptsPerDay")}
         height={180}
         to="/analysis/prompts-day"
         onNavigate={(to) => setOpened(to)}
       >
-        <DailyLineChart data={lineData} xKey="day" yKey="prompts" yLabel="Prompts" />
+        <DailyLineChart data={lineData} xKey="day" yKey="prompts" yLabel={t("helpex.analysis.prompts")} />
       </ChartCard>
       {opened ? (
         <p className="showcase-copy" style={{ margin: 0 }}>
-          Navigated to <code>{opened}</code>
+          {t("helpex.analysis.navigatedTo")} <code>{opened}</code>
         </p>
       ) : null}
     </div>
@@ -121,13 +129,14 @@ function ChartCardExample() {
 }
 
 function ThemeChartsExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
       <div style={{ width: "100%", height: 160 }}>
-        <DailyLineChart data={lineData} xKey="day" yKey="prompts" yLabel="Prompts" />
+        <DailyLineChart data={lineData} xKey="day" yKey="prompts" yLabel={t("helpex.analysis.prompts")} />
       </div>
       <div style={{ width: "100%", height: 160 }}>
-        <NamedBarChart data={barData} valueKey="value" valueLabel="Count" />
+        <NamedBarChart data={barData} valueKey="value" valueLabel={t("helpex.analysis.count")} />
       </div>
       <div style={{ width: "100%", height: 180 }}>
         <NamedPieChart data={barData} valueKey="value" />
@@ -137,22 +146,23 @@ function ThemeChartsExample() {
 }
 
 function AnalysisDetailBrowseExample() {
+  const { t } = useShowcaseI18n();
   return (
     <AnalysisDetailBrowse
-      heading="Project activity"
+      heading={t("helpex.analysis.projectActivity")}
       rows={detailRows}
       getSearchText={(row) => `${row.project} ${row.status}`}
       getStatusValue={(row) => row.status}
       statusOptions={[
-        { value: "active", label: "Active" },
-        { value: "paused", label: "Paused" },
+        { value: "active", label: t("browse.filter.active") },
+        { value: "paused", label: t("helpex.analysis.paused") },
       ]}
       exportFilename="project-activity"
-      exportTitle="Project activity"
+      exportTitle={t("helpex.analysis.projectActivity")}
       exportColumns={[
-        { header: "Project", key: "project" },
-        { header: "Status", key: "status" },
-        { header: "Prompts", key: "prompts" },
+        { header: t("helpex.analysis.project"), key: "project" },
+        { header: t("browse.col.status"), key: "status" },
+        { header: t("helpex.analysis.prompts"), key: "prompts" },
       ]}
       toExportRow={(row) => ({
         project: row.project,
@@ -173,9 +183,9 @@ function AnalysisDetailBrowseExample() {
           shellClassName="browse-table-shell"
           className="browse-table"
           headers={[
-            { id: "project", header: "Project", sortable: true },
-            { id: "status", header: "Status", sortable: true },
-            { id: "prompts", header: "Prompts", sortable: true },
+            { id: "project", header: t("helpex.analysis.project"), sortable: true },
+            { id: "status", header: t("browse.col.status"), sortable: true },
+            { id: "prompts", header: t("helpex.analysis.prompts"), sortable: true },
           ]}
           sort={sort}
           onSortChange={onSortChange}
@@ -201,8 +211,8 @@ function AnalysisDetailBrowseExample() {
           ))}
         </div>
       )}
-      emptyMessage="No matching rows."
-      emptySourceMessage="No activity loaded."
+      emptyMessage={t("helpex.analysis.noMatching")}
+      emptySourceMessage={t("helpex.analysis.noActivity")}
       enablePaging
       pageSize={5}
     />

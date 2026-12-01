@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import type { I18nApi } from "../i18n/index.js";
 import { ApiHealthMonitor, type HealthCheckResult } from "./health.js";
 import { MaintenanceScreen } from "./MaintenanceScreen.js";
 
@@ -8,6 +9,7 @@ export interface ApiHealthGuardProps {
   checkIntervalMs?: number;
   timeoutMs?: number;
   requestHeaders?: Record<string, string>;
+  i18n?: I18nApi;
 }
 
 export function ApiHealthGuard({
@@ -16,6 +18,7 @@ export function ApiHealthGuard({
   checkIntervalMs,
   timeoutMs,
   requestHeaders,
+  i18n,
 }: ApiHealthGuardProps) {
   const [isHealthy, setIsHealthy] = useState(true);
   const [healthResult, setHealthResult] = useState<HealthCheckResult | null>(null);
@@ -62,6 +65,7 @@ export function ApiHealthGuard({
         lastCheck={healthResult.lastCheck}
         checkAttempts={checkAttempts}
         error={healthResult.error}
+        i18n={i18n}
       />
     );
   }

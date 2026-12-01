@@ -17,6 +17,7 @@ import {
   type RangePreset,
 } from "@lunarq/frontend-shared";
 import { factoryCode, snippetCode, type HelpGroup } from "./types";
+import { useShowcaseI18n } from "../i18n";
 
 const Button = createButton(React);
 const Breadcrumb = createBreadcrumb(React);
@@ -58,57 +59,65 @@ const ReportLayout = createReportLayout(React, {
 });
 
 function CardExample() {
+  const { t } = useShowcaseI18n();
   return (
     <Card className="showcase-demo-card">
-      <h3 style={{ marginTop: 0 }}>Shared Card</h3>
-      <p className="showcase-copy">Use Card as a lightweight content container for demos and tiles.</p>
-      <Button variant="secondary">Open</Button>
+      <h3 style={{ marginTop: 0 }}>{t("helpex.layout.cardTitle")}</h3>
+      <p className="showcase-copy">{t("helpex.layout.cardCopy")}</p>
+      <Button variant="secondary">{t("helpex.layout.open")}</Button>
     </Card>
   );
 }
 
 function PageHeroExample() {
+  const { t } = useShowcaseI18n();
   return (
     <PageHero
-      eyebrow="Layout"
-      title="Page hero"
-      description="Standard page intro with optional action row."
-      actions={<Button>Primary action</Button>}
+      eyebrow={t("helpex.layout.heroEyebrow")}
+      title={t("helpex.layout.heroTitle")}
+      description={t("helpex.layout.heroDescription")}
+      actions={<Button>{t("overview.primaryAction")}</Button>}
     />
   );
 }
 
 function BreadcrumbExample() {
+  const { t } = useShowcaseI18n();
   return (
     <Breadcrumb
       items={[
-        { label: "Projects", href: "#projects" },
+        { label: t("helpex.layout.crumbProjects"), href: "#projects" },
         { label: "MCP Track Tokens", href: "#project" },
-        { label: "Cost by model" },
+        { label: t("helpex.layout.crumbCost") },
       ]}
     />
   );
 }
 
 function TextLinkExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-stack" style={{ padding: 0, gap: "0.75rem" }}>
       <p className="showcase-copy" style={{ margin: 0 }}>
-        Accent: <TextLink href="#accent">Open project</TextLink>
+        {t("helpex.layout.linkAccent")}{" "}
+        <TextLink href="#accent">{t("helpex.layout.linkOpenProject")}</TextLink>
       </p>
       <p className="showcase-copy" style={{ margin: 0 }}>
-        Muted: <TextLink href="#muted" variant="muted">Back to list</TextLink>
-      </p>
-      <p className="showcase-copy" style={{ margin: 0 }}>
-        Subtle:{" "}
-        <TextLink href="#subtle" variant="subtle" underline="always">
-          Edit rates in Settings
+        {t("helpex.layout.linkMuted")}{" "}
+        <TextLink href="#muted" variant="muted">
+          {t("helpex.layout.linkBack")}
         </TextLink>
       </p>
       <p className="showcase-copy" style={{ margin: 0 }}>
-        External:{" "}
+        {t("helpex.layout.linkSubtle")}{" "}
+        <TextLink href="#subtle" variant="subtle" underline="always">
+          {t("helpex.layout.linkEdit")}
+        </TextLink>
+      </p>
+      <p className="showcase-copy" style={{ margin: 0 }}>
+        {t("helpex.layout.linkExternal")}{" "}
         <TextLink href="https://example.com" external>
-          Documentation
+          {t("helpex.layout.linkDocs")}
         </TextLink>
       </p>
     </div>
@@ -116,16 +125,23 @@ function TextLinkExample() {
 }
 
 function PanelSectionExample() {
+  const { t } = useShowcaseI18n();
   return (
-    <PanelSection eyebrow="Section" title="Panel section" meta="Shared chrome" compact>
+    <PanelSection
+      eyebrow={t("helpex.layout.panelEyebrow")}
+      title={t("helpex.layout.panelTitle")}
+      meta={t("helpex.layout.panelMeta")}
+      compact
+    >
       <p className="showcase-copy" style={{ padding: "0 1.25rem 1.25rem" }}>
-        Wrap related controls in a titled panel with optional meta or actions.
+        {t("helpex.layout.panelCopy")}
       </p>
     </PanelSection>
   );
 }
 
 function DateTimeControlExample() {
+  const { t } = useShowcaseI18n();
   const [dateValue, setDateValue] = React.useState("2026-07-20");
   const [dateTimeValue, setDateTimeValue] = React.useState("2026-07-20T09:30");
   const [withSeconds, setWithSeconds] = React.useState("2026-07-20T09:30:15");
@@ -134,21 +150,21 @@ function DateTimeControlExample() {
     <div className="showcase-stack" style={{ padding: 0 }}>
       <DateTimeControl
         htmlFor="help-dtc-date"
-        label="Date mode"
+        label={t("helpex.layout.dateMode")}
         mode="date"
         value={dateValue}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => setDateValue(event.target.value)}
       />
       <DateTimeControl
         htmlFor="help-dtc-datetime"
-        label="Datetime mode"
+        label={t("helpex.layout.datetimeMode")}
         mode="datetime"
         value={dateTimeValue}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => setDateTimeValue(event.target.value)}
       />
       <DateTimeControl
         htmlFor="help-dtc-seconds"
-        label="Datetime + seconds"
+        label={t("helpex.layout.datetimeSeconds")}
         mode="datetime-seconds"
         value={withSeconds}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => setWithSeconds(event.target.value)}
@@ -193,11 +209,12 @@ function DateRangeFiltersExample() {
 }
 
 function SplitDateTimeFieldExample() {
+  const { t } = useShowcaseI18n();
   const [value, setValue] = React.useState("2026-07-29T09:30:00");
   return (
     <SplitDateTimeField
       id="help-split-dt"
-      label="Session start"
+      label={t("helpex.layout.sessionStart")}
       value={value}
       onChange={setValue}
       required
@@ -206,6 +223,7 @@ function SplitDateTimeFieldExample() {
 }
 
 function ReportLayoutExample() {
+  const { t } = useShowcaseI18n();
   const rows = [
     { campaign: "Summer Launch", budget: 12500, status: "active" },
     { campaign: "Loyalty Push", budget: 8200, status: "scheduled" },
@@ -213,23 +231,27 @@ function ReportLayoutExample() {
 
   return (
     <ReportLayout
-      title="Campaign spend"
-      description="Compact report shell with Excel/PDF export actions."
+      title={t("helpex.layout.reportTitle")}
+      description={t("helpex.layout.reportDescription")}
       filename="campaign-spend"
       data={rows}
       columns={[
-        { header: "Campaign", key: "campaign" },
-        { header: "Budget", key: "budget" },
-        { header: "Status", key: "status" },
+        { header: t("helpex.table.campaign"), key: "campaign" },
+        { header: t("section.popup.budget"), key: "budget" },
+        { header: t("browse.col.status"), key: "status" },
       ]}
     >
-      <StatusMessage tone="info" title="Sample report" detail="Export buttons call the shared Excel/PDF helpers." />
+      <StatusMessage
+        tone="info"
+        title={t("helpex.layout.reportSampleTitle")}
+        detail={t("helpex.layout.reportSampleDetail")}
+      />
       <table className="browse-table">
         <thead>
           <tr>
-            <th>Campaign</th>
-            <th>Budget</th>
-            <th>Status</th>
+            <th>{t("helpex.table.campaign")}</th>
+            <th>{t("section.popup.budget")}</th>
+            <th>{t("browse.col.status")}</th>
           </tr>
         </thead>
         <tbody>

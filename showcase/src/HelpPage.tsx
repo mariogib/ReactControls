@@ -8,6 +8,7 @@ import {
 } from "@lunarq/frontend-shared";
 import "@lunarq/frontend-shared/maintenance/index.css";
 import { getHelpSection, type HelpItem } from "./help/sections";
+import { useShowcaseI18n } from "./i18n";
 
 const Button = createButton(React);
 const ModalDialog = createModalDialog(React);
@@ -21,7 +22,11 @@ function HelpExampleModal({
   item: HelpItem;
   onClose: () => void;
 }) {
+  const { t } = useShowcaseI18n();
   const Example = item.Example;
+  const titleKey = `help.item.${item.id}.title`;
+  const translatedTitle = t(titleKey);
+  const modalTitle = translatedTitle === titleKey ? item.title : translatedTitle;
   const [maximized, setMaximized] = React.useState(false);
 
   React.useEffect(() => {
@@ -30,8 +35,8 @@ function HelpExampleModal({
 
   return (
     <ModalDialog
-      title={item.title}
-      subtitle="Live example and copy-ready code"
+      title={modalTitle}
+      subtitle={t("help.modalSubtitle")}
       contentClassName={[
         "showcase-help-modal",
         maximized ? "showcase-help-modal-maximized" : "",
@@ -45,8 +50,8 @@ function HelpExampleModal({
           type="button"
           className="showcase-help-modal-maximize"
           onClick={() => setMaximized((current) => !current)}
-          aria-label={maximized ? "Restore dialog size" : "Maximize dialog"}
-          title={maximized ? "Restore" : "Maximize"}
+          aria-label={maximized ? t("help.restoreAria") : t("help.maximizeAria")}
+          title={maximized ? t("help.restore") : t("help.maximize")}
         >
           {maximized ? "❐" : "□"}
         </button>
@@ -57,20 +62,20 @@ function HelpExampleModal({
             variant="secondary"
             onClick={() => setMaximized((current) => !current)}
           >
-            {maximized ? "Restore" : "Maximize"}
+            {maximized ? t("help.restore") : t("help.maximize")}
           </Button>
-          <Button onClick={onClose}>Close</Button>
+          <Button onClick={onClose}>{t("help.close")}</Button>
         </div>
       }
     >
       <section className="showcase-help-example">
-        <h4>Working example</h4>
+        <h4>{t("help.workingExample")}</h4>
         <div className="showcase-help-example-preview">
           <Example />
         </div>
       </section>
       <section className="showcase-help-example">
-        <h4>Code</h4>
+        <h4>{t("help.code")}</h4>
         <pre className="showcase-code-block">
           <code>{item.code}</code>
         </pre>
@@ -94,6 +99,7 @@ function findHelpItem(sectionId: string | undefined, exampleId: string | null): 
 }
 
 export default function HelpPage() {
+  const { t } = useShowcaseI18n();
   const { sectionId } = useParams<{ sectionId?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const section = getHelpSection(sectionId);
@@ -125,17 +131,24 @@ export default function HelpPage() {
     );
   };
 
+  const translate = (key: string, fallback: string) => {
+    const value = t(key);
+    return value === key ? fallback : value;
+  };
+
   const itemCount = section.groups.reduce((total, group) => total + group.items.length, 0);
+  const sectionTitle = t(`help.section.${section.id}.title`);
+  const sectionDescription = t(`help.section.${section.id}.description`);
 
   return (
     <div className="showcase-page showcase-help-page">
       <PageHero
-        eyebrow="Help"
-        title={section.title}
-        description={section.description}
+        eyebrow={t("help.eyebrow")}
+        title={sectionTitle}
+        description={sectionDescription}
         actions={
           <div className="showcase-help-section-meta">
-            {section.groups.length} groups · {itemCount} topics
+            {t("help.sectionMeta", { groups: section.groups.length, topics: itemCount })}
           </div>
         }
       />
@@ -143,20 +156,24 @@ export default function HelpPage() {
       {section.groups.map((group) => (
         <PanelSection
           key={group.id}
-          eyebrow={group.eyebrow}
-          title={group.title}
-          meta={`${group.items.length} topic${group.items.length === 1 ? "" : "s"}`}
+          eyebrow={translate(`help.group.${group.id}.eyebrow`, group.eyebrow)}
+          title={translate(`help.group.${group.id}.title`, group.title)}
+          meta={
+            group.items.length === 1
+              ? t("help.groupMeta", { count: group.items.length })
+              : t("help.groupMetaPlural", { count: group.items.length })
+          }
           compact
         >
           <div className="showcase-help-list">
             {group.items.map((item) => (
               <article key={item.id} className="showcase-help-item">
                 <div className="showcase-help-item-copy">
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
+                  <h3>{translate(`help.item.${item.id}.title`, item.title)}</h3>
+                  <p>{translate(`help.item.${item.id}.description`, item.description)}</p>
                 </div>
                 <Button variant="secondary" onClick={() => openExample(item)}>
-                  View example
+                  {t("help.viewExample")}
                 </Button>
               </article>
             ))}

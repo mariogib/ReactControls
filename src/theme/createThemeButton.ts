@@ -1,3 +1,4 @@
+import { getDefaultI18n, type I18nApi } from "../i18n/index.js";
 import type { ThemeResponseBase } from "./themeApi.js";
 import { applyThemeVariables } from "./themeApi.js";
 import {
@@ -9,6 +10,7 @@ import {
   type ThemePreset,
   writeStoredThemeId,
 } from "./themePresets.js";
+
 
 type ReactNodeLike = any;
 type SetStateAction<T> = T | ((previousState: T) => T);
@@ -32,6 +34,8 @@ export interface ThemeButtonProps {
   /** Override the label shown on the closed button. */
   buttonLabel?: string;
   "aria-label"?: string;
+  /** Optional locale/messages for chrome strings. */
+  i18n?: I18nApi;
 }
 
 export interface CreateThemeButtonOptions {
@@ -79,8 +83,11 @@ export function createThemeButton(
     menuClassName = "",
     disabled = false,
     buttonLabel,
-    "aria-label": ariaLabel = "Select look and feel",
+    "aria-label": ariaLabel,
+    i18n = getDefaultI18n(),
   }: ThemeButtonProps = {}) {
+    const resolvedAriaLabel = ariaLabel ?? i18n.t("common.selectLookAndFeel");
+
     const rootRef = react.useRef<HTMLDivElement | null>(null);
     const [open, setOpen] = react.useState(false);
     const [activePreset, setActivePreset] = react.useState<ThemePreset>(resolveInitialPreset);
@@ -176,7 +183,7 @@ export function createThemeButton(
         {
           type: "button",
           className: "theme-button-trigger",
-          "aria-label": ariaLabel,
+          "aria-label": resolvedAriaLabel,
           "aria-haspopup": "listbox",
           "aria-expanded": open,
           disabled,
@@ -196,7 +203,7 @@ export function createThemeButton(
             {
               className: ["theme-button-menu", menuClassName].filter(Boolean).join(" "),
               role: "listbox",
-              "aria-label": ariaLabel,
+              "aria-label": resolvedAriaLabel,
             },
             ...(showGroupLabels && groups
               ? groups.map((group) =>

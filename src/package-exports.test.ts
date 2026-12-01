@@ -21,6 +21,7 @@ test("frontend-shared package exports define required public subpaths", () => {
     "./auth",
     "./components",
     "./hooks",
+    "./i18n",
     "./maintenance",
     "./theme",
     "./theme/index.css",

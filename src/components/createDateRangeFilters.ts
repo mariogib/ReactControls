@@ -1,10 +1,11 @@
+import { currentUtcYearMonth, type RangePreset } from "../utils/dateRangePresets.js";
+import { getDefaultI18n, type I18nApi } from "../i18n/index.js";
+
 type ReactNodeLike = any;
 
 interface ReactElementApi {
   createElement(type: any, props?: Record<string, unknown> | null, ...children: ReactNodeLike[]): ReactNodeLike;
 }
-
-import { currentUtcYearMonth, type RangePreset } from "../utils/dateRangePresets.js";
 
 export type MonthWithData = {
   year: number;
@@ -25,23 +26,31 @@ export type DateRangeFiltersProps = {
   monthsWithData?: MonthWithData[];
   onMonthSelect?: (year: number, month: number) => void;
   idPrefix?: string;
+  i18n?: I18nApi;
 };
 
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, index) => {
-  const month = index + 1;
-  const label = new Intl.DateTimeFormat(undefined, {
-    month: "long",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(2000, index, 1)));
-  return { value: month, label };
-});
+function monthOptions(locale: string) {
+  return Array.from({ length: 12 }, (_, index) => {
+    const month = index + 1;
+    const label = new Intl.DateTimeFormat(locale, {
+      month: "long",
+      timeZone: "UTC",
+    }).format(new Date(Date.UTC(2000, index, 1)));
+    return { value: month, label };
+  });
+}
 
 function monthKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
 
-function formatMonthLabel(year: number, month: number, entryCount?: number): string {
-  const label = new Intl.DateTimeFormat(undefined, {
+function formatMonthLabel(
+  year: number,
+  month: number,
+  locale: string,
+  entryCount?: number,
+): string {
+  const label = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
@@ -86,7 +95,11 @@ export function createDateRangeFilters(react: ReactElementApi) {
     monthsWithData,
     onMonthSelect,
     idPrefix = "date-range",
+    i18n = getDefaultI18n(),
   }: DateRangeFiltersProps) {
+    const { t, locale } = i18n;
+    const formatLocale = locale === "en" || locale.startsWith("en-") ? "en-ZA" : locale;
+    const monthChoices = monthOptions(formatLocale);
     const showCustom = preset === "custom";
     const showChooseMonth = preset === "month" && Boolean(onYearMonthChange);
     const showMonthsWithData = showCustom && Boolean(monthsWithData && onMonthSelect);
@@ -103,7 +116,11 @@ export function createDateRangeFilters(react: ReactElementApi) {
       react.createElement(
         "div",
         { className: "field", key: "preset" },
-        react.createElement("label", { htmlFor: `${idPrefix}-preset` }, "Date range"),
+        react.createElement(
+          "label",
+          { htmlFor: `${idPrefix}-preset` },
+          t("dateRange.label"),
+        ),
         react.createElement(
           "select",
           {
@@ -112,11 +129,11 @@ export function createDateRangeFilters(react: ReactElementApi) {
             onChange: (e: { target: { value: string } }) =>
               onPresetChange(e.target.value as RangePreset),
           },
-          react.createElement("option", { value: "7d" }, "Last 7 days"),
-          react.createElement("option", { value: "30d" }, "Last 30 days"),
-          react.createElement("option", { value: "90d" }, "Last 90 days"),
-          react.createElement("option", { value: "month" }, "Choose month"),
-          react.createElement("option", { value: "custom" }, "Custom"),
+          react.createElement("option", { value: "7d" }, t("dateRange.presetLast7")),
+          react.createElement("option", { value: "30d" }, t("dateRange.presetLast30")),
+          react.createElement("option", { value: "90d" }, t("dateRange.presetLast90")),
+          react.createElement("option", { value: "month" }, t("dateRange.presetMonth")),
+          react.createElement("option", { value: "custom" }, t("dateRange.presetCustom")),
         ),
       ),
     ];
@@ -126,7 +143,7 @@ export function createDateRangeFilters(react: ReactElementApi) {
         react.createElement(
           "div",
           { className: "field", key: "year" },
-          react.createElement("label", { htmlFor: `${idPrefix}-year` }, "Year"),
+          react.createElement("label", { htmlFor: `${idPrefix}-year` }, t("dateRange.year")),
           react.createElement(
             "select",
             {
@@ -141,7 +158,11 @@ export function createDateRangeFilters(react: ReactElementApi) {
         react.createElement(
           "div",
           { className: "field", key: "month-pick" },
-          react.createElement("label", { htmlFor: `${idPrefix}-month-pick` }, "Month"),
+          react.createElement(
+            "label",
+            { htmlFor: `${idPrefix}-month-pick` },
+            t("dateRange.month"),
+          ),
           react.createElement(
             "select",
             {
@@ -150,7 +171,7 @@ export function createDateRangeFilters(react: ReactElementApi) {
               onChange: (e: { target: { value: string } }) =>
                 onYearMonthChange?.(selectedYear, Number(e.target.value)),
             },
-            ...MONTH_OPTIONS.map((option) =>
+            ...monthChoices.map((option) =>
               react.createElement("option", { key: option.value, value: option.value }, option.label),
             ),
           ),
@@ -163,7 +184,7 @@ export function createDateRangeFilters(react: ReactElementApi) {
         react.createElement(
           "div",
           { className: "field", key: "from" },
-          react.createElement("label", { htmlFor: `${idPrefix}-from` }, "From"),
+          react.createElement("label", { htmlFor: `${idPrefix}-from` }, t("dateRange.from")),
           react.createElement("input", {
             id: `${idPrefix}-from`,
             type: "date",
@@ -174,7 +195,7 @@ export function createDateRangeFilters(react: ReactElementApi) {
         react.createElement(
           "div",
           { className: "field", key: "to" },
-          react.createElement("label", { htmlFor: `${idPrefix}-to` }, "To"),
+          react.createElement("label", { htmlFor: `${idPrefix}-to` }, t("dateRange.to")),
           react.createElement("input", {
             id: `${idPrefix}-to`,
             type: "date",
@@ -190,7 +211,11 @@ export function createDateRangeFilters(react: ReactElementApi) {
         react.createElement(
           "div",
           { className: "field", key: "months-with-data" },
-          react.createElement("label", { htmlFor: `${idPrefix}-month` }, "Month with timesheets"),
+          react.createElement(
+            "label",
+            { htmlFor: `${idPrefix}-month` },
+            t("dateRange.monthWithTimesheets"),
+          ),
           react.createElement(
             "select",
             {
@@ -204,13 +229,13 @@ export function createDateRangeFilters(react: ReactElementApi) {
                 onMonthSelect(y, m);
               },
             },
-            react.createElement("option", { value: "" }, "Select month…"),
+            react.createElement("option", { value: "" }, t("dateRange.selectMonth")),
             ...(monthsWithData ?? []).map((row) => {
               const key = monthKey(row.year, row.month);
               return react.createElement(
                 "option",
                 { key, value: key },
-                formatMonthLabel(row.year, row.month, row.entryCount),
+                formatMonthLabel(row.year, row.month, formatLocale, row.entryCount),
               );
             }),
           ),

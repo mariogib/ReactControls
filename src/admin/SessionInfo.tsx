@@ -1,3 +1,4 @@
+import { getDefaultI18n, type I18nApi, type TranslateFn } from "../i18n/index.js";
 import { getRolesFromSessionUser, isSystemAdministratorUser, type SessionUserLike } from "./sessionAccess.js";
 
 interface SessionSnapshot {
@@ -31,10 +32,18 @@ export interface SessionInfoProps {
   apiLabel: string;
   authority: string;
   formatDateTime: (value: Date) => string;
+  i18n?: I18nApi;
 }
 
 export function createSessionInfo(react: ReactSessionApi) {
-  return function SessionInfo({ userManager, apiLabel, authority, formatDateTime }: SessionInfoProps) {
+  return function SessionInfo({
+    userManager,
+    apiLabel,
+    authority,
+    formatDateTime,
+    i18n = getDefaultI18n(),
+  }: SessionInfoProps) {
+    const { t } = i18n;
     const [canView, setCanView] = react.useState(false);
     const [isOpen, setIsOpen] = react.useState(false);
     const [sessionData, setSessionData] = react.useState<SessionSnapshot | null>(null);
@@ -76,15 +85,17 @@ export function createSessionInfo(react: ReactSessionApi) {
 
         const profile = (user.profile ?? {}) as Record<string, unknown>;
         setSessionData({
-          name: readClaim(profile, ["name", "preferred_username"], "Unknown"),
-          email: readClaim(profile, ["email"], "Not provided"),
-          subject: readClaim(profile, ["sub"], "Unknown"),
-          expiresAt: typeof (user as { expires_at?: number }).expires_at === "number"
-            ? formatDateTime(new Date((user as { expires_at: number }).expires_at * 1000))
-            : "Unknown",
-          scopes: typeof (user as { scope?: string | null }).scope === "string"
-            ? (user as { scope: string }).scope.split(" ").filter(Boolean)
-            : [],
+          name: readClaim(profile, ["name", "preferred_username"], t("session.unknown")),
+          email: readClaim(profile, ["email"], t("session.notProvided")),
+          subject: readClaim(profile, ["sub"], t("session.unknown")),
+          expiresAt:
+            typeof (user as { expires_at?: number }).expires_at === "number"
+              ? formatDateTime(new Date((user as { expires_at: number }).expires_at * 1000))
+              : t("session.unknown"),
+          scopes:
+            typeof (user as { scope?: string | null }).scope === "string"
+              ? (user as { scope: string }).scope.split(" ").filter(Boolean)
+              : [],
           roles: getRolesFromSessionUser(user),
         });
       })();
@@ -92,7 +103,7 @@ export function createSessionInfo(react: ReactSessionApi) {
       return () => {
         cancelled = true;
       };
-    }, [formatDateTime, isOpen, userManager]);
+    }, [formatDateTime, isOpen, t, userManager]);
 
     react.useEffect(() => {
       if (!isOpen) {
@@ -131,8 +142,10 @@ export function createSessionInfo(react: ReactSessionApi) {
       return null;
     }
 
-    const sessionStateLabel = sessionData ? `Expires ${sessionData.expiresAt}` : "View session details";
-    const roleSummary = sessionData?.roles[0] ?? "System Admin";
+    const sessionStateLabel = sessionData
+      ? t("session.expires", { when: sessionData.expiresAt })
+      : t("session.viewDetails");
+    const roleSummary = sessionData?.roles[0] ?? t("session.systemAdmin");
 
     return react.createElement(
       "div",
@@ -142,7 +155,7 @@ export function createSessionInfo(react: ReactSessionApi) {
         {
           className: "session-info-button",
           onClick: () => setIsOpen((previousState) => !previousState),
-          title: "Show session details",
+          title: t("session.showDetails"),
           type: "button",
           "aria-expanded": isOpen,
           "aria-haspopup": "dialog",
@@ -150,20 +163,20 @@ export function createSessionInfo(react: ReactSessionApi) {
         react.createElement(
           "span",
           { className: "session-trigger-avatar", "aria-hidden": true },
-          sessionData?.name?.charAt(0).toUpperCase() ?? "S"
+          sessionData?.name?.charAt(0).toUpperCase() ?? "S",
         ),
         react.createElement(
           "span",
           { className: "session-trigger-copy" },
           react.createElement("span", { className: "session-trigger-title" }, roleSummary),
-          react.createElement("span", { className: "session-trigger-subtitle" }, sessionStateLabel)
+          react.createElement("span", { className: "session-trigger-subtitle" }, sessionStateLabel),
         ),
-        react.createElement("span", { className: "session-trigger-chevron", "aria-hidden": true }, isOpen ? "▴" : "▾")
+        react.createElement("span", { className: "session-trigger-chevron", "aria-hidden": true }, isOpen ? "▴" : "▾"),
       ),
       isOpen
         ? react.createElement(
             "div",
-            { className: "session-panel", role: "dialog", "aria-label": "Session information" },
+            { className: "session-panel", role: "dialog", "aria-label": t("session.information") },
             react.createElement(
               "div",
               { className: "session-panel-header" },
@@ -173,30 +186,43 @@ export function createSessionInfo(react: ReactSessionApi) {
                 react.createElement(
                   "div",
                   { className: "session-panel-avatar", "aria-hidden": true },
-                  sessionData?.name?.charAt(0).toUpperCase() ?? "S"
+                  sessionData?.name?.charAt(0).toUpperCase() ?? "S",
                 ),
                 react.createElement(
                   "div",
                   { className: "session-panel-title-block" },
-                  react.createElement("div", { className: "session-panel-title" }, sessionData?.name ?? "Session Information"),
-                  react.createElement("div", { className: "session-panel-subtitle" }, sessionData?.email ?? "No active session found")
-                )
+                  react.createElement(
+                    "div",
+                    { className: "session-panel-title" },
+                    sessionData?.name ?? t("session.information"),
+                  ),
+                  react.createElement(
+                    "div",
+                    { className: "session-panel-subtitle" },
+                    sessionData?.email ?? t("session.noActiveSession"),
+                  ),
+                ),
               ),
               react.createElement(
                 "button",
-                { className: "close-btn", onClick: () => setIsOpen(false), type: "button", "aria-label": "Close session panel" },
-                "×"
-              )
+                {
+                  className: "close-btn",
+                  onClick: () => setIsOpen(false),
+                  type: "button",
+                  "aria-label": t("session.closePanel"),
+                },
+                "×",
+              ),
             ),
             react.createElement(
               "div",
               { className: "session-panel-content" },
               sessionData
-                ? buildSessionFields(react, sessionData, apiLabel, authority)
-                : react.createElement("p", { className: "no-session" }, "No active session found.")
-            )
-        )
-        : null
+                ? buildSessionFields(react, sessionData, apiLabel, authority, t)
+                : react.createElement("p", { className: "no-session" }, t("session.noActiveSessionFound")),
+            ),
+          )
+        : null,
     );
   };
 }
@@ -216,22 +242,23 @@ function buildSessionFields(
   react: ReactSessionApi,
   sessionData: SessionSnapshot,
   apiLabel: string,
-  authority: string)
-{
+  authority: string,
+  t: TranslateFn,
+) {
   return react.createElement(
     react.Fragment,
     null,
     react.createElement(
       "div",
       { className: "session-state-row" },
-      createBadge(react, "System Admin"),
-      createBadge(react, sessionData.expiresAt)
+      createBadge(react, t("session.systemAdmin")),
+      createBadge(react, sessionData.expiresAt),
     ),
-    createField(react, "Subject", sessionData.subject),
-    createField(react, "API", apiLabel),
-    createField(react, "Authority", authority),
-    createBadgeField(react, "Scopes:", sessionData.scopes, "No scopes found."),
-    createBadgeField(react, "Roles:", sessionData.roles, "No roles found.")
+    createField(react, t("session.subject"), sessionData.subject),
+    createField(react, t("session.api"), apiLabel),
+    createField(react, t("session.authority"), authority),
+    createBadgeField(react, t("session.scopes"), sessionData.scopes, t("session.noScopes")),
+    createBadgeField(react, t("session.roles"), sessionData.roles, t("session.noRoles")),
   );
 }
 
@@ -240,7 +267,7 @@ function createField(react: ReactSessionApi, label: string, value: string) {
     "div",
     { className: "session-field" },
     react.createElement("strong", null, label),
-    react.createElement("span", { className: "session-field-value" }, value)
+    react.createElement("span", { className: "session-field-value" }, value),
   );
 }
 
@@ -249,18 +276,15 @@ function createBadge(react: ReactSessionApi, value: string) {
 }
 
 function createBadgeField(react: ReactSessionApi, label: string, values: string[], emptyLabel: string) {
-  const badges = values.length > 0
-    ? values.map((value) => react.createElement("span", { key: value, className: "scope-badge" }, value))
-    : [react.createElement("span", { className: "no-session", key: emptyLabel }, emptyLabel)];
+  const badges =
+    values.length > 0
+      ? values.map((value) => react.createElement("span", { key: value, className: "scope-badge" }, value))
+      : [react.createElement("span", { className: "no-session", key: emptyLabel }, emptyLabel)];
 
   return react.createElement(
     "div",
     { className: "session-field session-scopes" },
     react.createElement("strong", null, label),
-    react.createElement(
-      "div",
-      { className: "scopes-list" },
-      ...badges
-    )
+    react.createElement("div", { className: "scopes-list" }, ...badges),
   );
 }

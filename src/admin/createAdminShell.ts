@@ -1,3 +1,5 @@
+import { getDefaultI18n, type I18nApi } from "../i18n/index.js";
+
 type ReactNodeLike = any;
 type SetStateAction<T> = T | ((previousState: T) => T);
 type Dispatch<T> = (value: SetStateAction<T>) => void;
@@ -84,6 +86,10 @@ export interface AdminShellProps {
   userActionLabel?: string;
   /** When provided, shows a Sign Out control under the sidebar user block. */
   onSignOut?: () => void | Promise<void>;
+  /** Label for the sign-out control. Defaults to the i18n catalog. */
+  signOutLabel?: string;
+  /** Optional locale/messages for shell chrome strings. */
+  i18n?: I18nApi;
   children: ReactNodeLike;
   /** Controlled sidebar visibility. */
   sidebarOpen?: boolean;
@@ -129,18 +135,26 @@ export function createAdminShell(react: ReactElementApi, NavLink?: NavLinkCompon
     userEmail,
     userMeta = null,
     onUserClick,
-    userActionLabel = "Open user profile",
+    userActionLabel,
     onSignOut,
+    signOutLabel,
+    i18n = getDefaultI18n(),
     children,
     sidebarOpen,
     defaultSidebarOpen = true,
     onSidebarOpenChange,
     sidebarToggleLabel,
     showContentRefresh = true,
-    contentRefreshLabel = "Refresh",
-    contentRefreshAriaLabel = "Refresh page content",
+    contentRefreshLabel,
+    contentRefreshAriaLabel,
     onContentRefresh,
   }: AdminShellProps): any {
+    const { t } = i18n;
+    const resolvedUserActionLabel = userActionLabel ?? t("common.openUserProfile");
+    const resolvedSignOutLabel = signOutLabel ?? t("common.signOut");
+    const resolvedContentRefreshLabel = contentRefreshLabel ?? t("common.refresh");
+    const resolvedContentRefreshAriaLabel =
+      contentRefreshAriaLabel ?? t("common.refreshAria");
     const isControlled = sidebarOpen !== undefined;
     const [uncontrolledOpen, setUncontrolledOpen] = react.useState(defaultSidebarOpen);
     const [contentRevision, setContentRevision] = react.useState(0);
@@ -251,7 +265,9 @@ export function createAdminShell(react: ReactElementApi, NavLink?: NavLinkCompon
     });
 
     const toggleLabel =
-      sidebarToggleLabel ?? (open ? "Collapse sidebar" : "Expand sidebar");
+      sidebarToggleLabel ??
+      (open ? t("common.collapseSidebar") : t("common.expandSidebar"));
+
 
     return react.createElement(
       "div",
@@ -273,7 +289,7 @@ export function createAdminShell(react: ReactElementApi, NavLink?: NavLinkCompon
             {
               type: "button",
               className: "sidebar-close-btn",
-              "aria-label": "Close menu",
+              "aria-label": t("common.closeMenu"),
               onClick: () => setOpen(false),
             },
             react.createElement("span", { "aria-hidden": true }, "\u00D7"),
@@ -294,7 +310,7 @@ export function createAdminShell(react: ReactElementApi, NavLink?: NavLinkCompon
                 ? {
                     type: "button",
                     onClick: onUserClick,
-                    "aria-label": userActionLabel,
+                    "aria-label": resolvedUserActionLabel,
                   }
                 : {}),
             },
@@ -317,11 +333,12 @@ export function createAdminShell(react: ReactElementApi, NavLink?: NavLinkCompon
           ? react.createElement(
               "button",
               { className: "sidebar-logout-btn", onClick: onSignOut, type: "button" },
-              "Sign Out",
+              resolvedSignOutLabel,
             )
           : null,
         ),
       ),
+
       react.createElement(
         "div",
         { className: "main-content" },
@@ -378,8 +395,8 @@ export function createAdminShell(react: ReactElementApi, NavLink?: NavLinkCompon
                           {
                             type: "button",
                             className: "content-refresh-btn",
-                            "aria-label": contentRefreshAriaLabel,
-                            title: contentRefreshAriaLabel,
+                            "aria-label": resolvedContentRefreshAriaLabel,
+                            title: resolvedContentRefreshAriaLabel,
                             onClick: handleContentRefresh,
                           },
                           react.createElement(
@@ -390,7 +407,7 @@ export function createAdminShell(react: ReactElementApi, NavLink?: NavLinkCompon
                           react.createElement(
                             "span",
                             { className: "content-refresh-label" },
-                            contentRefreshLabel,
+                            resolvedContentRefreshLabel,
                           ),
                         )
                       : null,

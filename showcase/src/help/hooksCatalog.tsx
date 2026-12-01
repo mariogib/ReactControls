@@ -11,6 +11,7 @@ import {
   getErrorMessage,
 } from "@lunarq/frontend-shared";
 import { snippetCode, type HelpGroup } from "./types";
+import { useShowcaseI18n } from "../i18n";
 
 const Button = createButton(React);
 const StatusMessage = createStatusMessage(React);
@@ -27,6 +28,7 @@ const useJsonBackedState = createUseJsonBackedState(React);
 const useFilteredReport = createUseFilteredReport(React, useAsyncList);
 
 function UseAsyncValueExample() {
+  const { t } = useShowcaseI18n();
   const { data, loading, error, refresh } = useAsyncValue(
     async () => {
       await new Promise((resolve) => window.setTimeout(resolve, 400));
@@ -38,17 +40,18 @@ function UseAsyncValueExample() {
 
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
-      {loading ? <p className="showcase-copy">Loading…</p> : null}
-      {error ? <StatusMessage tone="error" title="Failed" detail={error} /> : null}
-      {data ? <StatusMessage tone="success" title="Ready" detail={data.message} /> : null}
+      {loading ? <p className="showcase-copy">{t("common.loading")}</p> : null}
+      {error ? <StatusMessage tone="error" title={t("helpex.hooks.failed")} detail={error} /> : null}
+      {data ? <StatusMessage tone="success" title={t("helpex.sql.ready")} detail={data.message} /> : null}
       <Button variant="secondary" onClick={() => void refresh()}>
-        Reload
+        {t("helpex.hooks.reload")}
       </Button>
     </div>
   );
 }
 
 function UseAsyncListExample() {
+  const { t } = useShowcaseI18n();
   const { items, loading, refresh } = useAsyncList(
     async () => {
       await new Promise((resolve) => window.setTimeout(resolve, 300));
@@ -60,21 +63,22 @@ function UseAsyncListExample() {
 
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
-      {loading ? <p className="showcase-copy">Loading list…</p> : null}
+      {loading ? <p className="showcase-copy">{t("helpex.hooks.loadingList")}</p> : null}
       <ul>
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
       <Button variant="secondary" onClick={() => void refresh()}>
-        Refresh list
+        {t("helpex.hooks.refreshList")}
       </Button>
     </div>
   );
 }
 
 function UseAsyncMutationExample() {
-  const { loading, error, run, setError } = useAsyncMutation("Mutation failed");
+  const { t } = useShowcaseI18n();
+  const { loading, error, run, setError } = useAsyncMutation(t("helpex.hooks.mutationFailed"));
   const [result, setResult] = React.useState<string | null>(null);
 
   return (
@@ -87,22 +91,23 @@ function UseAsyncMutationExample() {
               await new Promise((resolve) => window.setTimeout(resolve, 350));
               return { name: "Campaign A" };
             });
-            setResult(`Saved ${saved.name}`);
+            setResult(t("helpex.hooks.saved", { name: saved.name }));
           } catch {
             setResult(null);
           }
         }}
         disabled={loading}
       >
-        {loading ? "Saving…" : "Run mutation"}
+        {loading ? t("helpex.hooks.saving") : t("helpex.hooks.runMutation")}
       </Button>
-      {error ? <StatusMessage tone="error" title="Mutation failed" detail={error} /> : null}
-      {result ? <StatusMessage tone="success" title="Mutation ok" detail={result} /> : null}
+      {error ? <StatusMessage tone="error" title={t("helpex.hooks.mutationFailed")} detail={error} /> : null}
+      {result ? <StatusMessage tone="success" title={t("helpex.hooks.mutationOk")} detail={result} /> : null}
     </div>
   );
 }
 
 function UseFormDataExample() {
+  const { t } = useShowcaseI18n();
   const { formData, handleChange, reset, errors, setFieldError } = useFormData({
     name: "Summer Launch",
     budget: 1000,
@@ -112,14 +117,14 @@ function UseFormDataExample() {
     <div className="showcase-stack" style={{ padding: 0 }}>
       <TextField
         htmlFor="help-formdata-name"
-        label="Name"
+        label={t("browse.col.name")}
         name="name"
         value={formData.name}
         onChange={handleChange}
       />
       <TextField
         htmlFor="help-formdata-budget"
-        label="Budget"
+        label={t("section.popup.budget")}
         name="budget"
         type="number"
         value={String(formData.budget)}
@@ -130,14 +135,14 @@ function UseFormDataExample() {
         <Button
           onClick={() => {
             if (!formData.name.trim()) {
-              setFieldError("name", "Name is required");
+              setFieldError("name", t("helpex.hooks.nameRequired"));
             }
           }}
         >
-          Validate
+          {t("helpex.hooks.validate")}
         </Button>
         <Button variant="secondary" onClick={reset}>
-          Reset
+          {t("helpex.hooks.reset")}
         </Button>
       </div>
       <pre className="showcase-code-block">{JSON.stringify(formData, null, 2)}</pre>
@@ -146,6 +151,7 @@ function UseFormDataExample() {
 }
 
 function UseFormChangeExample() {
+  const { t } = useShowcaseI18n();
   const [formData, setFormData] = React.useState({ title: "Draft", qty: 1 });
   const handleChange = useFormChange(setFormData, { coerceNumberInputs: true });
 
@@ -153,14 +159,14 @@ function UseFormChangeExample() {
     <div className="showcase-stack" style={{ padding: 0 }}>
       <TextField
         htmlFor="help-formchange-title"
-        label="Title"
+        label={t("helpex.hooks.title")}
         name="title"
         value={formData.title}
         onChange={handleChange}
       />
       <TextField
         htmlFor="help-formchange-qty"
-        label="Qty"
+        label={t("helpex.sql.col.qty")}
         name="qty"
         type="number"
         value={String(formData.qty)}
@@ -172,6 +178,7 @@ function UseFormChangeExample() {
 }
 
 function UseJsonBackedStateExample() {
+  const { t } = useShowcaseI18n();
   const [json, setJson] = React.useState('{"label":"Stored","count":2}');
   const fallback = React.useCallback(() => ({ label: "", count: 0 }), []);
   const [state, setState] = useJsonBackedState(json, fallback);
@@ -180,13 +187,13 @@ function UseJsonBackedStateExample() {
     <div className="showcase-stack" style={{ padding: 0 }}>
       <TextField
         htmlFor="help-json-source"
-        label="JSON source"
+        label={t("helpex.hooks.jsonSource")}
         value={json}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => setJson(event.target.value)}
       />
       <TextField
         htmlFor="help-json-label"
-        label="Label"
+        label={t("helpex.hooks.label")}
         value={state.label}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
           setState((current) => ({ ...current, label: event.target.value }))
@@ -198,13 +205,14 @@ function UseJsonBackedStateExample() {
 }
 
 function UseFilteredReportExample() {
+  const { t } = useShowcaseI18n();
   const { items, loading, filters, updateFilter, filteredData } = useFilteredReport({
     loadItems: async () => [
       { name: "Alpha", status: "active" },
       { name: "Beta", status: "draft" },
       { name: "Gamma", status: "active" },
     ],
-    errorMessage: "Failed to load report",
+    errorMessage: t("helpex.hooks.reportFailed"),
     initialFilters: { status: "" },
     filterItems: (nextItems, nextFilters) =>
       nextItems.filter((item) => !nextFilters.status || item.status === nextFilters.status),
@@ -212,20 +220,20 @@ function UseFilteredReportExample() {
 
   return (
     <div className="showcase-stack" style={{ padding: 0 }}>
-      {loading ? <p className="showcase-copy">Loading report…</p> : null}
+      {loading ? <p className="showcase-copy">{t("helpex.hooks.loadingReport")}</p> : null}
       <label className="field">
-        <span>Status filter</span>
+        <span>{t("helpex.hooks.statusFilter")}</span>
         <select
           value={filters.status}
           onChange={(event) => updateFilter("status", event.target.value)}
         >
-          <option value="">All</option>
-          <option value="active">Active</option>
-          <option value="draft">Draft</option>
+          <option value="">{t("helpex.hooks.all")}</option>
+          <option value="active">{t("browse.filter.active")}</option>
+          <option value="draft">{t("browse.filter.draft")}</option>
         </select>
       </label>
       <p className="showcase-copy">
-        Showing {filteredData.length} of {items.length}
+        {t("helpex.hooks.showing", { shown: filteredData.length, total: items.length })}
       </p>
       <ul>
         {filteredData.map((item) => (

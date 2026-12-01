@@ -18,7 +18,10 @@ import {
   type BrowsePagingMode,
   type DataTableSortState,
 } from "@lunarq/frontend-shared";
+import { useShowcaseI18n } from "./i18n";
 import { BrowseSqlPagingExample } from "./sql/BrowseSqlPagingExample";
+
+type TranslateFn = ReturnType<typeof useShowcaseI18n>["t"];
 
 const Button = createButton(React);
 const BrowseListControls = createBrowseListControls(React);
@@ -99,13 +102,17 @@ type HelpBrowseItem = {
   featured: boolean;
 };
 
-const HELP_BROWSE_TABLE_HEADERS = [
-  { id: "name", header: "Name", sortable: true },
-  { id: "status", header: "Status", sortable: true },
-  { id: "budget", header: "Budget", sortable: true },
-  { id: "startDate", header: "Start date", sortable: true },
-  { id: "featured", header: "Featured", sortable: true },
-];
+function getHelpBrowseTableHeaders(t: TranslateFn) {
+  return [
+    { id: "name", header: t("browse.col.name"), sortable: true },
+    { id: "status", header: t("browse.col.status"), sortable: true },
+    { id: "budget", header: t("section.popup.budget"), sortable: true },
+    { id: "startDate", header: t("helpex.field.startDate"), sortable: true },
+    { id: "featured", header: t("helpex.field.featured"), sortable: true },
+  ];
+}
+
+const UNSCHEDULED_KEY = "~unscheduled";
 
 function getHelpBrowseSortValue(item: HelpBrowseItem, columnId: string) {
   if (columnId === "status") {
@@ -156,11 +163,12 @@ function BrowseAddForm({
   onAdd: () => void;
   addLabel: string;
 }) {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-help-browse-form">
       <TextField
         htmlFor={`${idPrefix}-name`}
-        label="Name"
+        label={t("browse.col.name")}
         name="name"
         value={draft.name}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
@@ -169,7 +177,7 @@ function BrowseAddForm({
       />
       <DateField
         htmlFor={`${idPrefix}-date`}
-        label="Start date"
+        label={t("helpex.field.startDate")}
         name="startDate"
         value={draft.startDate}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
@@ -178,7 +186,7 @@ function BrowseAddForm({
       />
       <CurrencyField
         htmlFor={`${idPrefix}-budget`}
-        label="Budget"
+        label={t("section.popup.budget")}
         name="budget"
         prefix="R"
         value={draft.budget}
@@ -187,7 +195,7 @@ function BrowseAddForm({
         }
       />
       <CheckboxField
-        label="Featured"
+        label={t("helpex.field.featured")}
         name="featured"
         checked={draft.featured}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
@@ -210,12 +218,13 @@ function BrowseItemsTable({
   sort: DataTableSortState;
   onSortChange: (next: DataTableSortState) => void;
 }) {
+  const { t } = useShowcaseI18n();
   return (
     <div className="browse-table-wrap">
       <DataTable
         shellClassName="browse-table-shell"
         className="browse-table"
-        headers={HELP_BROWSE_TABLE_HEADERS}
+        headers={getHelpBrowseTableHeaders(t)}
         sort={sort}
         onSortChange={onSortChange}
       >
@@ -229,7 +238,7 @@ function BrowseItemsTable({
             </td>
             <td>{formatBudget(item.budget)}</td>
             <td>{item.startDate}</td>
-            <td>{item.featured ? "Yes" : "No"}</td>
+            <td>{item.featured ? t("common.yes") : t("common.no")}</td>
           </tr>
         ))}
       </DataTable>
@@ -238,6 +247,7 @@ function BrowseItemsTable({
 }
 
 function BrowseItemsGrid({ items }: { items: HelpBrowseItem[] }) {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-browse-grid-preview">
       {items.map((item) => (
@@ -246,7 +256,7 @@ function BrowseItemsGrid({ items }: { items: HelpBrowseItem[] }) {
           <StatusBadge status={item.status} />
           <span>{formatBudget(item.budget)}</span>
           <span>{item.startDate}</span>
-          <span>{item.featured ? "Featured" : "Standard"}</span>
+          <span>{item.featured ? t("helpex.field.featured") : t("helpex.tile.standard")}</span>
         </div>
       ))}
     </div>
@@ -254,8 +264,9 @@ function BrowseItemsGrid({ items }: { items: HelpBrowseItem[] }) {
 }
 
 function BrowseItemsCalendar({ items }: { items: HelpBrowseItem[] }) {
+  const { t } = useShowcaseI18n();
   const byDate = items.reduce<Record<string, HelpBrowseItem[]>>((acc, item) => {
-    const key = item.startDate || "Unscheduled";
+    const key = item.startDate || UNSCHEDULED_KEY;
     (acc[key] ??= []).push(item);
     return acc;
   }, {});
@@ -265,14 +276,14 @@ function BrowseItemsCalendar({ items }: { items: HelpBrowseItem[] }) {
     <div className="showcase-help-browse-calendar">
       {dates.map((date) => (
         <section key={date} className="showcase-help-browse-calendar-day">
-          <h5>{date}</h5>
+          <h5>{date === UNSCHEDULED_KEY ? t("helpex.browse.unscheduled") : date}</h5>
           <div className="showcase-help-browse-calendar-items">
             {byDate[date].map((item) => (
               <article key={item.id} className="showcase-browse-tile">
                 <strong>{item.name}</strong>
                 <StatusBadge status={item.status} />
                 <span>{formatBudget(item.budget)}</span>
-                <span>{item.featured ? "Featured" : "Standard"}</span>
+                <span>{item.featured ? t("helpex.field.featured") : t("helpex.tile.standard")}</span>
               </article>
             ))}
           </div>
@@ -293,8 +304,15 @@ function BrowseItemsView({
   sort: DataTableSortState;
   onSortChange: (next: DataTableSortState) => void;
 }) {
+  const { t } = useShowcaseI18n();
   if (items.length === 0) {
-    return <EmptyState title="No items yet" detail="Use the form above to add the first row." framed />;
+    return (
+      <EmptyState
+        title={t("helpex.browse.emptyTitle")}
+        detail={t("helpex.browse.emptyDetail")}
+        framed
+      />
+    );
   }
   if (viewMode === "grid") {
     return <BrowseItemsGrid items={items} />;
@@ -317,12 +335,13 @@ function formFieldCode(componentName: string, body: string) {
 }
 
 function ButtonExample() {
+  const { t } = useShowcaseI18n();
   return (
     <div className="showcase-action-row">
-      <Button variant="primary">Save changes</Button>
-      <Button variant="secondary">Cancel</Button>
+      <Button variant="primary">{t("section.popup.save")}</Button>
+      <Button variant="secondary">{t("section.popup.cancel")}</Button>
       <Button variant="danger" disabled>
-        Delete
+        {t("helpex.button.delete")}
       </Button>
     </div>
   );
@@ -340,47 +359,51 @@ function StatusBadgeExample() {
 }
 
 function StatusMessageExample() {
+  const { t } = useShowcaseI18n();
   return (
     <StatusMessage
       tone="success"
-      title="Campaign published"
-      detail="The loyalty push is live for EMEA and NA."
+      title={t("helpex.statusMessage.title")}
+      detail={t("helpex.statusMessage.detail")}
     />
   );
 }
 
 function StatsGridExample() {
+  const { t } = useShowcaseI18n();
   return (
     <StatsGrid
       items={[
-        { icon: "📋", label: "Open", value: "24", accentColor: "#f97316" },
-        { icon: "☑️", label: "Completed", value: "128", accentColor: "#22c55e" },
-        { icon: "🗓️", label: "This week", value: "11", accentColor: "#3b82f6" },
+        { icon: "📋", label: t("helpex.stats.open"), value: "24", accentColor: "#f97316" },
+        { icon: "☑️", label: t("helpex.stats.completed"), value: "128", accentColor: "#22c55e" },
+        { icon: "🗓️", label: t("helpex.stats.thisWeek"), value: "11", accentColor: "#3b82f6" },
       ]}
     />
   );
 }
 
 function TextFieldExample() {
+  const { t } = useShowcaseI18n();
   const [value, setValue] = React.useState("Summer Launch");
   return (
     <TextField
       htmlFor="help-text"
-      label="Campaign name"
+      label={t("helpex.field.campaignName")}
       name="name"
       value={value}
-      placeholder="Enter a name"
+      placeholder={t("helpex.field.campaignNamePlaceholder")}
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value)}
     />
   );
 }
 
 function SelectFieldExample() {
+  const { t } = useShowcaseI18n();
   const [value, setValue] = React.useState("emea");
   return (
     <SelectField
       htmlFor="help-select"
-      label="Region"
+      label={t("helpex.field.region")}
       name="region"
       value={value}
       onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setValue(event.target.value)}
@@ -393,11 +416,12 @@ function SelectFieldExample() {
 }
 
 function TextAreaFieldExample() {
+  const { t } = useShowcaseI18n();
   const [value, setValue] = React.useState("Target VIP renewals with a mid-month incentive.");
   return (
     <TextAreaField
       htmlFor="help-textarea"
-      label="Brief"
+      label={t("helpex.field.brief")}
       name="brief"
       rows={4}
       value={value}
@@ -407,11 +431,12 @@ function TextAreaFieldExample() {
 }
 
 function NumberFieldExample() {
+  const { t } = useShowcaseI18n();
   const [value, setValue] = React.useState("3");
   return (
     <NumberField
       htmlFor="help-number"
-      label="Quantity"
+      label={t("demo.defaults.fieldQuantity")}
       name="quantity"
       min={0}
       value={value}
@@ -421,11 +446,12 @@ function NumberFieldExample() {
 }
 
 function CurrencyFieldExample() {
+  const { t } = useShowcaseI18n();
   const [value, setValue] = React.useState("12500");
   return (
     <CurrencyField
       htmlFor="help-currency"
-      label="Budget"
+      label={t("section.popup.budget")}
       name="budget"
       prefix="R"
       value={value}
@@ -435,11 +461,12 @@ function CurrencyFieldExample() {
 }
 
 function DateFieldExample() {
+  const { t } = useShowcaseI18n();
   const [value, setValue] = React.useState("2026-07-20");
   return (
     <DateField
       htmlFor="help-date"
-      label="Start date"
+      label={t("helpex.field.startDate")}
       name="startDate"
       value={value}
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value)}
@@ -448,11 +475,12 @@ function DateFieldExample() {
 }
 
 function TimeFieldExample() {
+  const { t } = useShowcaseI18n();
   const [value, setValue] = React.useState("09:30");
   return (
     <TimeField
       htmlFor="help-time"
-      label="Start time"
+      label={t("helpex.field.startTime")}
       name="startTime"
       value={value}
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value)}
@@ -461,11 +489,12 @@ function TimeFieldExample() {
 }
 
 function DateTimeFieldExample() {
+  const { t } = useShowcaseI18n();
   const [value, setValue] = React.useState("2026-07-20T09:30");
   return (
     <DateTimeField
       htmlFor="help-datetime"
-      label="Launch at"
+      label={t("helpex.field.launchAt")}
       name="launchAt"
       value={value}
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValue(event.target.value)}
@@ -474,10 +503,11 @@ function DateTimeFieldExample() {
 }
 
 function CheckboxFieldExample() {
+  const { t } = useShowcaseI18n();
   const [checked, setChecked] = React.useState(true);
   return (
     <CheckboxField
-      label="Notify regional owners"
+      label={t("helpex.field.notifyOwners")}
       name="notify"
       checked={checked}
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => setChecked(event.target.checked)}
@@ -515,6 +545,7 @@ function appendBrowseItem(
 }
 
 function BrowseDefaultExample() {
+  const { t } = useShowcaseI18n();
   const [viewMode, setViewMode] = React.useState<"table" | "grid" | "calendar">("table");
   const [searchValue, setSearchValue] = React.useState("");
   const [sort, setSort] = React.useState<DataTableSortState>(null);
@@ -556,28 +587,34 @@ function BrowseDefaultExample() {
   return (
     <div className="showcase-browse-surface">
       <BrowseListControls
-        heading="Competitions"
+        heading={t("browse.default.heading")}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         searchValue={searchValue}
-        searchPlaceholder="Search competitions..."
+        searchPlaceholder={t("browse.default.search")}
         onSearchChange={setSearchValue}
         onExportToExcel={() => undefined}
-        exportLabel="Export to Excel"
+        exportLabel={t("browse.exportExcel")}
       />
       <BrowseAddForm
         idPrefix="help-browse-default"
         draft={draft}
         onChange={setDraft}
-        addLabel="Add Competition"
+        addLabel={t("browse.default.add")}
         onAdd={() => {
-          appendBrowseItem(setItems, draft, "Competition");
+          appendBrowseItem(setItems, draft, t("helpex.browse.fallback.competition"));
           setDraft({ name: "", budget: "2500", startDate: "2026-07-20", featured: true });
         }}
       />
       <p className="showcase-browse-meta">
-        View: {viewMode} · {sortedItems.length} of {items.length}
-        {sort ? ` · sort=${sort.columnId}:${sort.direction}` : ""}
+        {t("helpex.browse.meta", {
+          view: t(`browse.${viewMode}`),
+          visible: sortedItems.length,
+          total: items.length,
+        })}
+        {sort
+          ? ` · ${t("helpex.browse.sort", { column: sort.columnId, direction: sort.direction })}`
+          : ""}
       </p>
       <BrowseItemsView
         viewMode={viewMode}
@@ -590,6 +627,7 @@ function BrowseDefaultExample() {
 }
 
 function BrowsePagingExample() {
+  const { t } = useShowcaseI18n();
   const [viewMode, setViewMode] = React.useState<"table" | "grid" | "calendar">("table");
   const [searchValue, setSearchValue] = React.useState("");
   const [sort, setSort] = React.useState<DataTableSortState>(null);
@@ -602,14 +640,14 @@ function BrowsePagingExample() {
       Array.from({ length: 42 }, (_, index) =>
         createBrowseItem({
           id: `page-${index + 1}`,
-          name: `Campaign ${index + 1}`,
+          name: t("helpex.browse.campaignN", { n: index + 1 }),
           status: index % 2 === 0 ? "active" : "draft",
           budget: String(1000 + index * 25),
           startDate: "2026-07-20",
           featured: index % 3 === 0,
         }),
       ),
-    [],
+    [t],
   );
 
   const filteredItems = items.filter((item) => {
@@ -648,11 +686,11 @@ function BrowsePagingExample() {
   return (
     <div className="showcase-browse-surface">
       <BrowseListControls
-        heading="Paged campaigns"
+        heading={t("helpex.browse.pagedHeading")}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         searchValue={searchValue}
-        searchPlaceholder="Search campaigns..."
+        searchPlaceholder={t("browse.calendar.search")}
         onSearchChange={(value) => {
           setSearchValue(value);
           setPageIndex(0);
@@ -661,7 +699,7 @@ function BrowsePagingExample() {
         filters={[
           {
             id: "paging-mode",
-            label: "Paging mode",
+            label: t("helpex.browse.pagingMode"),
             value: pagingMode,
             onChange: (value) => {
               const next: BrowsePagingMode =
@@ -670,9 +708,9 @@ function BrowsePagingExample() {
               setPageIndex(0);
             },
             options: [
-              { value: "pages", label: "Pages" },
-              { value: "lazy", label: "Lazy pages" },
-              { value: "scroll", label: "Scroll load" },
+              { value: "pages", label: t("helpex.browse.mode.pages") },
+              { value: "lazy", label: t("helpex.browse.mode.lazy") },
+              { value: "scroll", label: t("helpex.browse.mode.scroll") },
             ],
           },
         ]}
@@ -691,9 +729,19 @@ function BrowsePagingExample() {
         }}
       />
       <p className="showcase-browse-meta">
-        Mode {pagingMode} · showing {pageRows.length} of {sortedItems.length}
-        {pagingMode !== "pages" ? ` · loaded pages [${[...loadedPages].sort((a, b) => a - b).join(", ")}]` : ""}
-        {sort ? ` · sort=${sort.columnId}:${sort.direction}` : ""}
+        {t("helpex.browse.pagingMeta", {
+          mode: t(`helpex.browse.mode.${pagingMode}`),
+          shown: pageRows.length,
+          total: sortedItems.length,
+        })}
+        {pagingMode !== "pages"
+          ? ` · ${t("helpex.browse.pagingLoaded", {
+              pages: [...loadedPages].sort((a, b) => a - b).join(", "),
+            })}`
+          : ""}
+        {sort
+          ? ` · ${t("helpex.browse.sort", { column: sort.columnId, direction: sort.direction })}`
+          : ""}
       </p>
       <BrowseItemsView
         viewMode={viewMode === "calendar" ? "table" : viewMode}
@@ -719,6 +767,7 @@ function BrowsePagingExample() {
 }
 
 function BrowseFiltersExample() {
+  const { t } = useShowcaseI18n();
   const [viewMode, setViewMode] = React.useState<"table" | "grid" | "calendar">("table");
   const [searchValue, setSearchValue] = React.useState("");
   const [status, setStatus] = React.useState("");
@@ -759,25 +808,25 @@ function BrowseFiltersExample() {
   return (
     <div className="showcase-browse-surface">
       <BrowseListControls
-        heading="Awards"
+        heading={t("browse.filters.heading")}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         searchValue={searchValue}
-        searchPlaceholder="Search awards..."
+        searchPlaceholder={t("browse.filters.search")}
         onSearchChange={setSearchValue}
         onExportToExcel={() => undefined}
-        exportLabel="Export Awards"
+        exportLabel={t("browse.filters.export")}
         filters={[
           {
             id: "help-status",
-            label: "Status",
+            label: t("browse.filter.status"),
             value: status,
             onChange: setStatus,
             options: [
-              { value: "", label: "All Statuses" },
-              { value: "pending", label: "Pending" },
-              { value: "active", label: "Active" },
-              { value: "draft", label: "Draft" },
+              { value: "", label: t("browse.filter.allStatuses") },
+              { value: "pending", label: t("browse.filter.pending") },
+              { value: "active", label: t("browse.filter.active") },
+              { value: "draft", label: t("browse.filter.draft") },
             ],
           },
         ]}
@@ -786,15 +835,21 @@ function BrowseFiltersExample() {
         idPrefix="help-browse-filters"
         draft={draft}
         onChange={setDraft}
-        addLabel="Add Award"
+        addLabel={t("browse.filters.add")}
         onAdd={() => {
-          appendBrowseItem(setItems, draft, "Award");
+          appendBrowseItem(setItems, draft, t("helpex.browse.fallback.award"));
           setDraft({ name: "", budget: "150", startDate: "2026-07-20", featured: false });
         }}
       />
       <p className="showcase-browse-meta">
-        View: {viewMode} · {sortedItems.length} of {items.length}
-        {sort ? ` · sort=${sort.columnId}:${sort.direction}` : ""}
+        {t("helpex.browse.meta", {
+          view: t(`browse.${viewMode}`),
+          visible: sortedItems.length,
+          total: items.length,
+        })}
+        {sort
+          ? ` · ${t("helpex.browse.sort", { column: sort.columnId, direction: sort.direction })}`
+          : ""}
       </p>
       <BrowseItemsView
         viewMode={viewMode}
@@ -807,6 +862,7 @@ function BrowseFiltersExample() {
 }
 
 function BrowseCalendarExample() {
+  const { t } = useShowcaseI18n();
   const [viewMode, setViewMode] = React.useState<"table" | "grid" | "calendar">("calendar");
   const [calendarScope, setCalendarScope] = React.useState<"day" | "month" | "year">("month");
   const [searchValue, setSearchValue] = React.useState("");
@@ -848,14 +904,14 @@ function BrowseCalendarExample() {
   return (
     <div className="showcase-browse-surface">
       <BrowseListControls
-        heading="Campaigns"
+        heading={t("browse.calendar.heading")}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         allowCalendarView
         calendarScope={calendarScope}
         onCalendarScopeChange={setCalendarScope}
         searchValue={searchValue}
-        searchPlaceholder="Search campaigns..."
+        searchPlaceholder={t("browse.calendar.search")}
         onSearchChange={setSearchValue}
         onExportToExcel={() => undefined}
       />
@@ -863,16 +919,28 @@ function BrowseCalendarExample() {
         idPrefix="help-browse-calendar"
         draft={draft}
         onChange={setDraft}
-        addLabel="Add Campaign"
+        addLabel={t("browse.calendar.add")}
         onAdd={() => {
-          appendBrowseItem(setItems, draft, "Campaign");
+          appendBrowseItem(setItems, draft, t("helpex.browse.fallback.campaign"));
           setDraft({ name: "", budget: "5000", startDate: "2026-07-22", featured: true });
         }}
       />
       <p className="showcase-browse-meta">
-        View: {viewMode}
-        {viewMode === "calendar" ? ` · scope ${calendarScope}` : ""} · {sortedItems.length} of {items.length}
-        {sort ? ` · sort=${sort.columnId}:${sort.direction}` : ""}
+        {viewMode === "calendar"
+          ? t("helpex.browse.metaCalendar", {
+              view: t(`browse.${viewMode}`),
+              scope: t(`browse.${calendarScope}`),
+              visible: sortedItems.length,
+              total: items.length,
+            })
+          : t("helpex.browse.meta", {
+              view: t(`browse.${viewMode}`),
+              visible: sortedItems.length,
+              total: items.length,
+            })}
+        {sort
+          ? ` · ${t("helpex.browse.sort", { column: sort.columnId, direction: sort.direction })}`
+          : ""}
       </p>
       <BrowseItemsView
         viewMode={viewMode}
@@ -885,8 +953,9 @@ function BrowseCalendarExample() {
 }
 
 function DataTableExample() {
+  const { t } = useShowcaseI18n();
   return (
-    <DataTable headers={["Campaign", "Status", "Owner"]}>
+    <DataTable headers={[t("helpex.table.campaign"), t("browse.col.status"), t("browse.col.owner")]}>
       <tr>
         <td>Summer Launch</td>
         <td>active</td>
@@ -902,29 +971,31 @@ function DataTableExample() {
 }
 
 function EmptyStateExample() {
+  const { t } = useShowcaseI18n();
   return (
     <EmptyState
-      title="No campaigns match"
-      detail="Adjust search or filters to see results again."
+      title={t("helpex.empty.title")}
+      detail={t("helpex.empty.detail")}
       framed
     />
   );
 }
 
 function ModalDialogExample() {
+  const { t } = useShowcaseI18n();
   const [open, setOpen] = React.useState(false);
   return (
     <div className="showcase-action-row">
-      <Button onClick={() => setOpen(true)}>Open modal</Button>
+      <Button onClick={() => setOpen(true)}>{t("section.modal.open")}</Button>
       {open ? (
         <ModalDialog
-          title="Shared Modal Example"
-          subtitle="Composable dialog shell"
+          title={t("demo.defaults.modalTitle")}
+          subtitle={t("helpex.modal.subtitle")}
           onClose={() => setOpen(false)}
-          footer={<Button onClick={() => setOpen(false)}>Close</Button>}
+          footer={<Button onClick={() => setOpen(false)}>{t("help.close")}</Button>}
         >
           <p className="showcase-copy">
-            Use this dialog for confirmations, editors, and other focused flows.
+            {t("helpex.modal.body")}
           </p>
         </ModalDialog>
       ) : null}
@@ -950,6 +1021,7 @@ function emptyPopupDraft(): Omit<PopupDemoRow, "id"> {
 }
 
 function PopupFormExample() {
+  const { t } = useShowcaseI18n();
   const [rows, setRows] = React.useState(POPUP_DEMO_SEED);
   const [mode, setMode] = React.useState<"create" | "edit" | null>(null);
   const [draft, setDraft] = React.useState(emptyPopupDraft);
@@ -989,7 +1061,7 @@ function PopupFormExample() {
         {
           id: String(Date.now()),
           name: draft.name.trim(),
-          owner: draft.owner.trim() || "Unassigned",
+          owner: draft.owner.trim() || t("helpex.popup.unassigned"),
           budget: draft.budget || "0",
           active: draft.active,
         },
@@ -1001,7 +1073,7 @@ function PopupFormExample() {
             ? {
                 ...row,
                 name: draft.name.trim(),
-                owner: draft.owner.trim() || "Unassigned",
+                owner: draft.owner.trim() || t("helpex.popup.unassigned"),
                 budget: draft.budget || "0",
                 active: draft.active,
               }
@@ -1016,16 +1088,16 @@ function PopupFormExample() {
   return (
     <div className="stack">
       <div className="showcase-action-row">
-        <Button onClick={openCreate}>New campaign</Button>
+        <Button onClick={openCreate}>{t("section.popup.new")}</Button>
       </div>
       <div className="browse-table-wrap">
         <table className="browse-table">
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Owner</th>
-              <th>Budget</th>
-              <th>Status</th>
+              <th>{t("section.popup.name")}</th>
+              <th>{t("section.popup.owner")}</th>
+              <th>{t("section.popup.budget")}</th>
+              <th>{t("section.popup.status")}</th>
               <th />
             </tr>
           </thead>
@@ -1042,7 +1114,7 @@ function PopupFormExample() {
                 </td>
                 <td>
                   <Button variant="secondary" onClick={() => openEdit(row)}>
-                    Edit
+                    {t("section.popup.edit")}
                   </Button>
                 </td>
               </tr>
@@ -1052,19 +1124,23 @@ function PopupFormExample() {
       </div>
       {mode ? (
         <PopupForm
-          title={mode === "create" ? "New campaign" : "Edit campaign"}
+          title={
+            mode === "create" ? t("demo.defaults.popupCreateTitle") : t("demo.defaults.popupEditTitle")
+          }
           subtitle={
             mode === "create"
-              ? "Create a tracked campaign with owner and budget."
-              : "Update campaign details, then save."
+              ? t("helpex.popup.createSubtitle")
+              : t("demo.defaults.popupEditSubtitle")
           }
           onClose={closePopup}
           onSubmit={savePopup}
           footer={
             <>
-              <Button type="submit">{mode === "create" ? "Create" : "Save changes"}</Button>
+              <Button type="submit">
+                {mode === "create" ? t("section.popup.create") : t("section.popup.save")}
+              </Button>
               <Button type="button" variant="secondary" onClick={closePopup}>
-                Cancel
+                {t("section.popup.cancel")}
               </Button>
             </>
           }
@@ -1072,7 +1148,7 @@ function PopupFormExample() {
           <div className="showcase-control-grid">
             <TextField
               htmlFor="popup-demo-name"
-              label="Name"
+              label={t("section.popup.name")}
               required
               value={draft.name}
               onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
@@ -1081,7 +1157,7 @@ function PopupFormExample() {
             />
             <TextField
               htmlFor="popup-demo-owner"
-              label="Owner"
+              label={t("section.popup.owner")}
               value={draft.owner}
               onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                 setDraft((current) => ({ ...current, owner: event.target.value }))
@@ -1089,7 +1165,7 @@ function PopupFormExample() {
             />
             <CurrencyField
               htmlFor="popup-demo-budget"
-              label="Budget"
+              label={t("section.popup.budget")}
               prefix="R"
               value={draft.budget}
               onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
@@ -1098,7 +1174,7 @@ function PopupFormExample() {
             />
             <CheckboxField
               checked={draft.active}
-              label="Active"
+              label={t("section.popup.active")}
               onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
                 setDraft((current) => ({ ...current, active: event.target.checked }))
               }

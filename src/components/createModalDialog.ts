@@ -1,3 +1,5 @@
+import { getDefaultI18n, type I18nApi } from "../i18n/index.js";
+
 type ReactNodeLike = any;
 
 interface ReactElementApi {
@@ -21,6 +23,7 @@ export interface ModalDialogProps {
   showCloseButton?: boolean;
   /** Extra controls rendered before the close button (e.g. maximize). */
   headerActions?: ReactNodeLike;
+  i18n?: I18nApi;
 }
 
 export function createModalDialog(react: ReactElementApi) {
@@ -36,10 +39,12 @@ export function createModalDialog(react: ReactElementApi) {
     headerClassName = "",
     footerClassName = "",
     closeButtonClassName = "",
-    closeLabel = "Close dialog",
+    closeLabel,
     showCloseButton = true,
     headerActions = null,
+    i18n = getDefaultI18n(),
   }: ModalDialogProps) {
+    const resolvedCloseLabel = closeLabel ?? i18n.t("common.close");
     const showHeaderControls = Boolean(headerActions) || (showCloseButton && Boolean(onClose));
 
     return react.createElement(
@@ -76,7 +81,7 @@ export function createModalDialog(react: ReactElementApi) {
                       {
                         className: ["close-button", closeButtonClassName].filter(Boolean).join(" "),
                         onClick: onClose,
-                        "aria-label": closeLabel,
+                        "aria-label": resolvedCloseLabel,
                       },
                       "×",
                     )

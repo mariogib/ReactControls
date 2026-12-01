@@ -40,6 +40,10 @@
       "types": "./dist/utils/index.d.ts",
       "import": "./dist/utils/index.js"
     },
+    "./i18n": {
+      "types": "./dist/i18n/index.d.ts",
+      "import": "./dist/i18n/index.js"
+    },
     "./react-fields": {
       "types": "./dist/react-fields.d.ts",
       "import": "./dist/react-fields.js"
