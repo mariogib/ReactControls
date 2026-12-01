@@ -19,7 +19,7 @@ export interface ReportColumn {
 export interface ReportLayoutProps {
   title: string;
   description?: string;
-  icon?: string;
+  icon?: ReactNodeLike;
   children: ReactNodeLike;
   data: any[];
   columns: ReportColumn[];
@@ -27,6 +27,8 @@ export interface ReportLayoutProps {
   filters?: ReactNodeLike;
   loading?: boolean;
   error?: string | null;
+  /** When false, hides the PDF export button. Defaults to true. */
+  enablePdf?: boolean;
   i18n?: I18nApi;
 }
 
@@ -47,6 +49,7 @@ export function createReportLayout(react: ReactReportLayoutApi, { exportToExcel,
     filters,
     loading = false,
     error = null,
+    enablePdf = true,
     i18n = getDefaultI18n(),
   }: ReportLayoutProps) {
     const { t } = i18n;
@@ -126,17 +129,19 @@ export function createReportLayout(react: ReactReportLayoutApi, { exportToExcel,
             },
             t("report.exportExcelButton"),
           ),
-          react.createElement(
-            "button",
-            {
-              className: "export-btn pdf-btn",
-              onClick: handleExportPDF,
-              disabled: exporting || loading || data.length === 0,
-              title: t("report.exportPdf"),
-              type: "button",
-            },
-            t("report.exportPdfButton"),
-          ),
+          enablePdf
+            ? react.createElement(
+                "button",
+                {
+                  className: "export-btn pdf-btn",
+                  onClick: handleExportPDF,
+                  disabled: exporting || loading || data.length === 0,
+                  title: t("report.exportPdf"),
+                  type: "button",
+                },
+                t("report.exportPdfButton"),
+              )
+            : null,
         ),
       ),
       exportError

@@ -5,6 +5,12 @@ export const enMessages: MessageCatalog = {
   "common.no": "No",
   "common.loading": "Loading…",
   "common.close": "Close dialog",
+
+  "pageHelp.close": "Close help",
+  "pageHelp.gotIt": "Got it",
+  "pageHelp.exportPdf": "Export PDF",
+  "pageHelp.exporting": "Exporting…",
+  "pageHelp.exportFailed": "The PDF could not be created.",
   "common.previous": "Previous",
   "common.next": "Next",
   "common.refresh": "Refresh",

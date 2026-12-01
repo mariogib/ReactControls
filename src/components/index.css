@@ -5,6 +5,7 @@
 @import "./textLink.css";
 @import "./chartCard.css";
 @import "./popupForm.css";
+@import "./contentLoader.css";
 
 .form-group {
 	margin-bottom: 1.25rem;
