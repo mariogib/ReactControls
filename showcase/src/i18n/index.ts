@@ -7,12 +7,15 @@ import {
 } from "@lunarq/frontend-shared";
 import { showcaseAf } from "./af";
 import { showcaseEn } from "./en";
+import { showcaseEs } from "./es";
+import { showcaseEsEs } from "./es-ES";
 import { showcaseFr } from "./fr";
+import { showcaseFrFr } from "./fr-FR";
 import { showcaseZu } from "./zu";
 
-export { showcaseAf, showcaseEn, showcaseFr, showcaseZu };
+export { showcaseAf, showcaseEn, showcaseEs, showcaseEsEs, showcaseFr, showcaseFrFr, showcaseZu };
 
-export const SHOWCASE_LOCALE_IDS = ["en", "af", "zu", "fr-CA"] as const;
+export const SHOWCASE_LOCALE_IDS = ["en-ZA", "en-US", "en", "af", "zu", "fr-FR", "fr-CA", "es-ES", "es-AR"] as const;
 export type ShowcaseLocaleId = (typeof SHOWCASE_LOCALE_IDS)[number];
 
 const SHOWCASE_OVERRIDES: Record<string, MessageCatalog> = {
@@ -23,9 +26,13 @@ const SHOWCASE_OVERRIDES: Record<string, MessageCatalog> = {
   "af-ZA": showcaseAf,
   zu: showcaseZu,
   "zu-ZA": showcaseZu,
-  fr: showcaseFr,
+  fr: showcaseFrFr,
   "fr-CA": showcaseFr,
-  "fr-FR": showcaseFr,
+  "fr-FR": showcaseFrFr,
+  es: showcaseEsEs,
+  "es-AR": showcaseEs,
+  "es-ES": showcaseEsEs,
+  "es-MX": showcaseEs,
 };
 
 export function resolveShowcaseOverrides(locale: string): MessageCatalog {
@@ -94,6 +101,25 @@ export function resolveBrowserFormatLocale(uiLocale: string): string | undefined
 
 /** Stable Intl locale for the showcase UI language (browser region preferred). */
 export function resolveShowcaseFormatLocale(uiLocale: string): string {
+  const normalizedUi = uiLocale.trim().toLowerCase();
+  if (normalizedUi === "en-za") {
+    return "en-ZA";
+  }
+  if (normalizedUi === "en-us") {
+    return "en-US";
+  }
+  if (normalizedUi === "fr-ca") {
+    return "fr-CA";
+  }
+  if (normalizedUi === "fr-fr" || normalizedUi === "fr") {
+    return "fr-FR";
+  }
+  if (normalizedUi === "es-ar") {
+    return "es-AR";
+  }
+  if (normalizedUi === "es-es" || normalizedUi === "es") {
+    return "es-ES";
+  }
   const fromBrowser = resolveBrowserFormatLocale(uiLocale);
   if (fromBrowser) {
     return fromBrowser;
@@ -106,7 +132,9 @@ export function resolveShowcaseFormatLocale(uiLocale: string): string {
     case "zu":
       return "zu-ZA";
     case "fr":
-      return normalized.toLowerCase() === "fr-ca" || normalized === "fr-CA" ? "fr-CA" : "fr-CA";
+      return normalized.toLowerCase() === "fr-ca" ? "fr-CA" : "fr-FR";
+    case "es":
+      return normalized.toLowerCase() === "es-ar" ? "es-AR" : "es-ES";
     case "en":
       return "en-ZA";
     default:
@@ -114,10 +142,20 @@ export function resolveShowcaseFormatLocale(uiLocale: string): string {
   }
 }
 
-/** Demo currency for the selected UI locale (ZAR for SA languages, CAD for French). */
+/** Demo currency for the selected UI locale (ZAR for en/en-ZA/af/zu, USD for en-US, CAD for fr-CA, EUR for fr-FR/fr and es-ES/es, ARS for es-AR). */
 export function resolveShowcaseCurrency(uiLocale: string): string {
-  const language = uiLocale.split("-")[0]?.toLowerCase() ?? "en";
-  return language === "fr" ? "CAD" : "ZAR";
+  const normalized = uiLocale.trim().toLowerCase();
+  const language = normalized.split("-")[0] ?? "en";
+  if (normalized === "en-us") {
+    return "USD";
+  }
+  if (language === "fr") {
+    return normalized === "fr-ca" ? "CAD" : "EUR";
+  }
+  if (language === "es") {
+    return normalized === "es-es" || normalized === "es" ? "EUR" : "ARS";
+  }
+  return "ZAR";
 }
 
 export function getCurrencySymbol(locale: string, currency: string): string {

@@ -565,7 +565,7 @@ export const showcaseEn: MessageCatalog = {
   "help.item.resolveThemePreset.title": "resolveThemePreset",
   "help.item.resolveThemePreset.description": "Resolve a stored theme id against the available preset list.",
   "help.item.createI18n.title": "createI18n & message catalogs",
-  "help.item.createI18n.description": "Lightweight catalogs (en + af + zu + fr-CA) with t(), mergeMessages, and locale-aware formatters. Use the showcase Locale switcher to preview chrome strings.",
+  "help.item.createI18n.description": "Lightweight catalogs (en + en-ZA + en-US + af + zu + fr-FR + fr-CA + es-ES + es-AR) with t(), mergeMessages, and locale-aware formatters. Use the showcase Locale switcher to preview chrome strings.",
   "help.item.formattingHelpers.title": "Formatting helpers",
   "help.item.formattingHelpers.description": "formatCurrency, formatMoney, formatNumber, formatBoolean, formatStatus, truncateText.",
   "help.item.dateTimeHelpers.title": "Date/time helpers",

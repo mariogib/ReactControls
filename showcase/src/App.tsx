@@ -2167,10 +2167,15 @@ export function Example() {
 }
 
 const SHOWCASE_LOCALES = [
+  { id: "en-ZA", label: "English (South Africa)" },
+  { id: "en-US", label: "English (USA)" },
   { id: "en", label: "English" },
   { id: "af", label: "Afrikaans" },
   { id: "zu", label: "isiZulu" },
+  { id: "fr-FR", label: "Français (France)" },
   { id: "fr-CA", label: "Français (Canada)" },
+  { id: "es-ES", label: "Español (España)" },
+  { id: "es-AR", label: "Español (Argentina)" },
 ] as const;
 
 function PlaceholderPage({

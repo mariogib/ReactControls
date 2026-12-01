@@ -185,7 +185,7 @@ export const UTILS_HELP_GROUPS: HelpGroup[] = [
         id: "createI18n",
         title: "createI18n & message catalogs",
         description:
-          "Lightweight catalogs (en + af + zu + fr-CA) with t(), mergeMessages, and locale-aware formatters. Use the showcase Locale switcher to preview chrome strings.",
+          "Lightweight catalogs (en + en-ZA + en-US + af + zu + fr-FR + fr-CA + es-ES + es-AR) with t(), mergeMessages, and locale-aware formatters. Use the showcase Locale switcher to preview chrome strings.",
         code: snippetCode(
           'import { createI18n, setDefaultI18n } from "@lunarq/frontend-shared";',
           "",

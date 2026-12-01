@@ -25,3 +25,6 @@ export { enMessages } from "./messages/en.js";
 export { afMessages } from "./messages/af.js";
 export { zuMessages } from "./messages/zu.js";
 export { frMessages } from "./messages/fr.js";
+export { frFrMessages } from "./messages/fr-FR.js";
+export { esMessages } from "./messages/es.js";
+export { esEsMessages } from "./messages/es-ES.js";

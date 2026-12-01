@@ -565,7 +565,7 @@ export const showcaseZu: MessageCatalog = {
   "help.item.resolveThemePreset.title": "resolveThemePreset",
   "help.item.resolveThemePreset.description": "Thola i-id yetimu egciniwe ohlwini lwama-preset atholakalayo.",
   "help.item.createI18n.title": "createI18n namakhathalogi emilayezo",
-  "help.item.createI18n.description": "Amakhathalogi alula (en + af + zu + fr-CA) nge-t(), mergeMessages, nabaformatha abaqaphela ulimi. Sebenzisa isishintshi Solimi se-showcase ukubuka kuqala izintambo zesakhiwo sohlelo.",
+  "help.item.createI18n.description": "Amakhathalogi alula (en + en-ZA + en-US + af + zu + fr-FR + fr-CA + es-ES + es-AR) nge-t(), mergeMessages, nabaformatha abaqaphela ulimi. Sebenzisa isishintshi Solimi se-showcase ukubuka kuqala izintambo zesakhiwo sohlelo.",
   "help.item.formattingHelpers.title": "Abasizi bokufomatha",
   "help.item.formattingHelpers.description": "formatCurrency, formatMoney, formatNumber, formatBoolean, formatStatus, truncateText.",
   "help.item.dateTimeHelpers.title": "Abasizi bosuku/besikhathi",

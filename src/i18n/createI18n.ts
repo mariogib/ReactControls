@@ -6,7 +6,10 @@ import {
 import { createTranslator, mergeMessages } from "./createTranslator.js";
 import { afMessages } from "./messages/af.js";
 import { enMessages } from "./messages/en.js";
+import { esMessages } from "./messages/es.js";
+import { esEsMessages } from "./messages/es-ES.js";
 import { frMessages } from "./messages/fr.js";
+import { frFrMessages } from "./messages/fr-FR.js";
 import { zuMessages } from "./messages/zu.js";
 import type { FormatLocaleOptions, I18nApi, MessageCatalog } from "./types.js";
 
@@ -22,9 +25,13 @@ const BUILTIN_CATALOGS: Record<string, MessageCatalog> = {
   "af-ZA": afMessages,
   zu: zuMessages,
   "zu-ZA": zuMessages,
-  fr: frMessages,
+  fr: frFrMessages,
   "fr-CA": frMessages,
-  "fr-FR": frMessages,
+  "fr-FR": frFrMessages,
+  es: esEsMessages,
+  "es-AR": esMessages,
+  "es-ES": esEsMessages,
+  "es-MX": esMessages,
 };
 
 export function resolveMessageCatalog(locale: string): MessageCatalog {
@@ -49,7 +56,12 @@ function resolveFormatLocale(locale: string, formatLocale?: string): string {
   if (formatLocale) {
     return formatLocale;
   }
-  if (locale === "en" || locale.startsWith("en-")) {
+  const normalized = locale.trim();
+  // Regional English tags keep their own Intl locale (en-US, en-ZA, …).
+  if (/^en-[A-Za-z0-9]+$/.test(normalized)) {
+    return normalized;
+  }
+  if (normalized === "en" || normalized.startsWith("en-")) {
     return DEFAULT_FORMAT_LOCALE;
   }
   return locale;
@@ -114,8 +126,14 @@ export function setDefaultI18n(next: I18nApi | null): void {
 /** Builtin catalogs for apps that want to merge or inspect messages. */
 export const builtinMessageCatalogs = {
   en: enMessages,
+  "en-ZA": enMessages,
+  "en-US": enMessages,
   af: afMessages,
   zu: zuMessages,
-  fr: frMessages,
+  fr: frFrMessages,
   "fr-CA": frMessages,
+  "fr-FR": frFrMessages,
+  es: esEsMessages,
+  "es-AR": esMessages,
+  "es-ES": esEsMessages,
 } as const;

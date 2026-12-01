@@ -569,7 +569,7 @@ export const showcaseFr: MessageCatalog = {
   "help.item.resolveThemePreset.title": "resolveThemePreset",
   "help.item.resolveThemePreset.description": "Résout un identifiant de thème enregistré par rapport à la liste des préréglages disponibles.",
   "help.item.createI18n.title": "createI18n et catalogues de messages",
-  "help.item.createI18n.description": "Catalogues légers (en + af + zu + fr-CA) avec t(), mergeMessages et formateurs adaptés à la langue. Utilisez le sélecteur de langue de la vitrine pour prévisualiser les chaînes de l'interface.",
+  "help.item.createI18n.description": "Catalogues légers (en + en-ZA + en-US + af + zu + fr-FR + fr-CA + es-ES + es-AR) avec t(), mergeMessages et formateurs adaptés à la langue. Utilisez le sélecteur de langue de la vitrine pour prévisualiser les chaînes de l'interface.",
   "help.item.formattingHelpers.title": "Utilitaires de formatage",
   "help.item.formattingHelpers.description": "formatCurrency, formatMoney, formatNumber, formatBoolean, formatStatus, truncateText.",
   "help.item.dateTimeHelpers.title": "Utilitaires de date et d'heure",
