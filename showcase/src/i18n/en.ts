@@ -642,7 +642,7 @@ export const showcaseEn: MessageCatalog = {
   "helpex.sql.meta":
     "{state} · {count} matching lines · loaded [{loaded}] · cached pages {cached}/{total}",
   "helpex.sql.metaHint":
-    "Click a column header to sort (clears cache). Revisit a page — no second SELECT for the same sort.",
+    "Click a column header to sort (clears cache). Revisit a page - no second SELECT for the same sort.",
   "helpex.sql.logAria": "Recent SQL activity",
   "helpex.sql.logTitle": "DB activity (load-once)",
   "helpex.sql.noQueries": "No queries yet",

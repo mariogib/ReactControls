@@ -15,7 +15,7 @@ async function readZipTextEntries(blob: Blob): Promise<Map<string, string>> {
       (bytes[offset + 2]! << 16) |
       (bytes[offset + 3]! << 24);
 
-    // End of central directory — stop scanning local headers.
+    // End of central directory - stop scanning local headers.
     if (signature === 0x06054b50) {
       break;
     }

@@ -55,7 +55,7 @@ export const LUNARQ_THEME_PRESET: ThemePreset = {
 };
 
 /**
- * Cool silver surfaces with slate-blue accents — matches the LunarQ LQ icon
+ * Cool silver surfaces with slate-blue accents - matches the LunarQ LQ icon
  * (metallic silver L + indigo crescent Q) on a light dashboard field.
  * Tuned for stronger text/border contrast on pale surfaces.
  */
@@ -113,13 +113,13 @@ export const MIDNIGHT_THEME_PRESET: ThemePreset = {
 };
 
 /**
- * Microsoft Fluent Design 2 light palette — Segoe-friendly neutrals and brand blue.
+ * Microsoft Fluent Design 2 light palette - Segoe-friendly neutrals and brand blue.
  * Pair with `[data-theme='fluent']` look-and-feel CSS for radius/type.
  */
 export const FLUENT_THEME_PRESET: ThemePreset = {
   id: "fluent",
   label: "Fluent",
-  description: "Microsoft Fluent light — brand blue on neutral surfaces",
+  description: "Microsoft Fluent light - brand blue on neutral surfaces",
   swatch: "#0f6cbd",
   colorScheme: "light",
   lookAndFeel: "fluent",
@@ -143,12 +143,12 @@ export const FLUENT_THEME_PRESET: ThemePreset = {
 };
 
 /**
- * Microsoft Fluent Design 2 dark palette — elevated charcoal with light brand blue.
+ * Microsoft Fluent Design 2 dark palette - elevated charcoal with light brand blue.
  */
 export const FLUENT_DARK_THEME_PRESET: ThemePreset = {
   id: "fluent-dark",
   label: "Fluent Dark",
-  description: "Microsoft Fluent dark — charcoal surfaces with brand blue accents",
+  description: "Microsoft Fluent dark - charcoal surfaces with brand blue accents",
   swatch: "#479ef5",
   colorScheme: "dark",
   lookAndFeel: "fluent",
@@ -172,13 +172,13 @@ export const FLUENT_DARK_THEME_PRESET: ThemePreset = {
 };
 
 /**
- * Fluent structure with a dark metallic / gunmetal palette — brushed silver accents
+ * Fluent structure with a dark metallic / gunmetal palette - brushed silver accents
  * on deep steel surfaces (still `lookAndFeel: "fluent"`).
  */
 export const FLUENT_METAL_THEME_PRESET: ThemePreset = {
   id: "fluent-metal",
   label: "Fluent Metal",
-  description: "Dark metallic Fluent — gunmetal surfaces with brushed silver accents",
+  description: "Dark metallic Fluent - gunmetal surfaces with brushed silver accents",
   swatch: "#b8c0cc",
   colorScheme: "dark",
   lookAndFeel: "fluent",
@@ -202,13 +202,13 @@ export const FLUENT_METAL_THEME_PRESET: ThemePreset = {
 };
 
 /**
- * Fluent metallic chrome with a brushed cobalt / steel-blue palette —
+ * Fluent metallic chrome with a brushed cobalt / steel-blue palette -
  * deep navy surfaces and cool metallic blue accents.
  */
 export const FLUENT_METAL_BLUE_THEME_PRESET: ThemePreset = {
   id: "fluent-metal-blue",
   label: "Fluent Metal Blue",
-  description: "Dark metallic Fluent — navy steel surfaces with brushed cobalt accents",
+  description: "Dark metallic Fluent - navy steel surfaces with brushed cobalt accents",
   swatch: "#8eb4d4",
   colorScheme: "dark",
   lookAndFeel: "fluent",
@@ -232,13 +232,13 @@ export const FLUENT_METAL_BLUE_THEME_PRESET: ThemePreset = {
 };
 
 /**
- * Fluent metallic chrome with a brushed jade / steel-green palette —
+ * Fluent metallic chrome with a brushed jade / steel-green palette -
  * deep forest-steel surfaces and cool metallic green accents.
  */
 export const FLUENT_METAL_GREEN_THEME_PRESET: ThemePreset = {
   id: "fluent-metal-green",
   label: "Fluent Metal Green",
-  description: "Dark metallic Fluent — forest-steel surfaces with brushed jade accents",
+  description: "Dark metallic Fluent - forest-steel surfaces with brushed jade accents",
   swatch: "#8ec4a8",
   colorScheme: "dark",
   lookAndFeel: "fluent",
@@ -262,7 +262,7 @@ export const FLUENT_METAL_GREEN_THEME_PRESET: ThemePreset = {
 };
 
 /**
- * Fluent chrome with an aurora palette — deep indigo night field and
+ * Fluent chrome with an aurora palette - deep indigo night field and
  * teal/cyan glow accents (distinct from the metal and LunarQ families).
  */
 export const FLUENT_AURORA_THEME_PRESET: ThemePreset = {

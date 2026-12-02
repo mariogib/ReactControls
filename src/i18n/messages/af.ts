@@ -34,8 +34,8 @@ export const afMessages: MessageCatalog = {
   "browse.exporting": "Voer uit…",
   "browse.rowsPerPage": "Rye per bladsy",
   "browse.noRows": "Geen rye nie",
-  "browse.showingRange": "Wys {start}–{end} van {total}",
-  "browse.loadedRange": "Gelaai {start}–{end} van {total}",
+  "browse.showingRange": "Wys {start}-{end} van {total}",
+  "browse.loadedRange": "Gelaai {start}-{end} van {total}",
   "browse.pageOf": "Bladsy {page} van {pageCount}",
   "browse.scrollToLoadMore": "Rolleer om meer te laai",
   "browse.allPagesLoaded": "Alle bladsye gelaai",
@@ -86,7 +86,7 @@ export const afMessages: MessageCatalog = {
   "maintenance.description":
     "Ons ervaar tans konnektiwiteitsprobleme met ons agterkantdienste.",
   "maintenance.descriptionFollow":
-    "Moenie bekommer nie — ons kontroleer outomaties vir herstel.",
+    "Moenie bekommer nie - ons kontroleer outomaties vir herstel.",
   "maintenance.connectionStatus": "Verbindingstatus",
   "maintenance.checking": "Kontroleer",
   "maintenance.apiEndpoint": "API-eindpunt:",

@@ -8,7 +8,7 @@ interface ReactIconApi {
   ): ReactNodeLike;
 }
 
-/** Fluent System–style outline glyph (20×20, currentColor stroke). */
+/** Fluent System-style outline glyph (20×20, currentColor stroke). */
 export function createFluentNavIcon(
   react: ReactIconApi,
   paths: string | readonly string[],

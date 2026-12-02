@@ -326,7 +326,7 @@ function timedQuery(
   };
 }
 
-/** COUNT(*) for the filtered join — run when filters change, not per page revisit. */
+/** COUNT(*) for the filtered join - run when filters change, not per page revisit. */
 export async function countBrowseSqlRows(
   search: string,
   status: string,

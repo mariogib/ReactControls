@@ -90,7 +90,7 @@ test("createBrowseListControls can hide day and year calendar scope options", ()
 
   const header = element.children[0] as FakeElement;
   const toolbar = header.children[1] as FakeElement;
-  // Export + view switch only — scope switch hidden when only Month remains.
+  // Export + view switch only - scope switch hidden when only Month remains.
   assert.equal(toolbar.children.length, 2);
 });
 

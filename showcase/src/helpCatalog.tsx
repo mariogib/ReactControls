@@ -1653,7 +1653,7 @@ export const HELP_GROUPS: HelpGroup[] = [
           },
         ]}
       />
-      {/* Add form uses DateField, CurrencyField, CheckboxField — same as Default */}
+      {/* Add form uses DateField, CurrencyField, CheckboxField - same as Default */}
       {viewMode === "grid"
         ? filteredItems.map((item) => (
             <div key={item.id}>

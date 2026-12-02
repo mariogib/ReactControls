@@ -642,7 +642,7 @@ export const showcaseZu: MessageCatalog = {
   "helpex.sql.meta":
     "{state} · imigqa ehambisanayo engu-{count} · kulayishiwe [{loaded}] · amakhasi agciniwe {cached}/{total}",
   "helpex.sql.metaHint":
-    "Cindezela isihloko sekholomu ukuze uhlele (kusula inqolobane). Buyela ekhasini — akukho SELECT yesibili yokuhlela okufanayo.",
+    "Cindezela isihloko sekholomu ukuze uhlele (kusula inqolobane). Buyela ekhasini - akukho SELECT yesibili yokuhlela okufanayo.",
   "helpex.sql.logAria": "Umsebenzi we-SQL wakamuva",
   "helpex.sql.logTitle": "Umsebenzi we-DB (layisha kanye)",
   "helpex.sql.noQueries": "Azikho imibuzo okwamanje",

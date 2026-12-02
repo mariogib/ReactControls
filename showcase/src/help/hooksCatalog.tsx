@@ -238,7 +238,7 @@ function UseFilteredReportExample() {
       <ul>
         {filteredData.map((item) => (
           <li key={item.name}>
-            {item.name} — {item.status}
+            {item.name} - {item.status}
           </li>
         ))}
       </ul>

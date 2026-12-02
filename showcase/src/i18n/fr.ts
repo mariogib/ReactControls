@@ -646,7 +646,7 @@ export const showcaseFr: MessageCatalog = {
   "helpex.sql.meta":
     "{state} · {count} lignes correspondantes · chargées [{loaded}] · pages en cache {cached}/{total}",
   "helpex.sql.metaHint":
-    "Cliquez sur un en-tête de colonne pour trier (vide le cache). Revenez à une page — aucun second SELECT pour le même tri.",
+    "Cliquez sur un en-tête de colonne pour trier (vide le cache). Revenez à une page - aucun second SELECT pour le même tri.",
   "helpex.sql.logAria": "Activité SQL récente",
   "helpex.sql.logTitle": "Activité de la BD (chargement unique)",
   "helpex.sql.noQueries": "Aucune requête pour l'instant",

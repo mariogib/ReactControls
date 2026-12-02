@@ -91,9 +91,9 @@ When calendar view is enabled, `BrowseListControls` can show Day / Month / Year 
 
 Optional. Pass `paging` to show rows-per-page controls.
 
-- `pages` — classic Previous/Next over the full list (in-memory slice)
-- `lazy` — Previous/Next; each **displayed** page is loaded **once** into `loadedPages` and reused when revisited
-- `scroll` — infinite scroll; each page is loaded **once** and appended
+- `pages` - classic Previous/Next over the full list (in-memory slice)
+- `lazy` - Previous/Next; each **displayed** page is loaded **once** into `loadedPages` and reused when revisited
+- `scroll` - infinite scroll; each page is loaded **once** and appended
 
 #### In-memory lists
 
@@ -129,7 +129,7 @@ Browse controls do **not** talk to SQL themselves. Wire `loadedPages` to your da
 2. On `pageIndex` change: if `pageCache.has(pageIndex)` → render cache (no query).
 3. Else run a stable sorted page query, then `loadBrowsePage` + store rows.
 4. Reset cache + `loadedPages` when filters, sort, or `pageSize` change.
-5. Run `COUNT(*)` (or equivalent) when filters change — not on every page revisit.
+5. Run `COUNT(*)` (or equivalent) when filters change - not on every page revisit.
 
 ```sql
 -- pageIndex = 2, pageSize = 25  →  OFFSET 50 LIMIT 25
@@ -160,7 +160,7 @@ LIMIT :pageSize OFFSET :pageIndex * :pageSize;
 async function ensurePageLoaded(pageIndex: number) {
   if (pageCache.has(pageIndex)) {
     setLoadedPages((prev) => loadBrowsePage(prev, pageIndex));
-    return; // already fetched — skip DB
+    return; // already fetched - skip DB
   }
   const rows = await api.fetchPage({
     offset: pageIndex * pageSize,

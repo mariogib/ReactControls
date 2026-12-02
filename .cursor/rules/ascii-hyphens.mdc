@@ -1,0 +1,23 @@
+---
+description: Use ASCII hyphens instead of en/em dashes
+alwaysApply: true
+---
+
+# ASCII hyphens only
+
+Never use en dashes (–), em dashes (—), or other Unicode dash characters in this repo.
+
+Always use a plain ASCII hyphen-minus (`-`) for ranges, asides, compound adjectives, and comments.
+
+```text
+❌ Showing 1–25 of 100
+✅ Showing 1-25 of 100
+
+❌ Fluent dark — charcoal surfaces
+✅ Fluent dark - charcoal surfaces
+
+❌ // already fetched — skip DB
+✅ // already fetched - skip DB
+```
+
+When editing existing text, replace any long dash with `-`.

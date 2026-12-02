@@ -997,7 +997,7 @@ export function Example() {
           </Button>,
         ]}
       />
-      {/* Render items below — BrowseListControls does not own the list */}
+      {/* Render items below - BrowseListControls does not own the list */}
       <ul>
         {items.map((item) => (
           <li key={item.name}>{item.name}</li>
@@ -1078,7 +1078,7 @@ export function Example() {
 }`)}>
             <div className="showcase-property-grid">
               <PropertyEditor label={t("config.prop.intent")} description={t("config.prop.intent.filtersDesc")}>
-                <p className="showcase-copy">Useful when list pages need custom filtering dimensions like status, type, ownership, or region — plus a create action in customControls.</p>
+                <p className="showcase-copy">Useful when list pages need custom filtering dimensions like status, type, ownership, or region - plus a create action in customControls.</p>
               </PropertyEditor>
             </div>
           </FloatingPanel>

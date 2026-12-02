@@ -54,7 +54,7 @@ test("resolveMessageCatalog maps language tags to builtins", () => {
 test("createI18n translates browse chrome and formats numbers", () => {
   const en = createI18n("en");
   assert.equal(en.t("browse.exportExcel"), "Export to Excel");
-  assert.equal(en.t("browse.showingRange", { start: 1, end: 25, total: 100 }), "Showing 1–25 of 100");
+  assert.equal(en.t("browse.showingRange", { start: 1, end: 25, total: 100 }), "Showing 1-25 of 100");
 
   const af = createI18n("af");
   assert.equal(af.t("browse.exportExcel"), "Voer uit na Excel");
@@ -96,7 +96,7 @@ test("createI18n translates browse chrome and formats numbers", () => {
   assert.equal(esAR.t("browse.table"), "Tabla");
   assert.equal(esAR.t("common.previous"), "Anterior");
   assert.equal(esAR.t("browse.exportExcel"), "Exportar a Excel");
-  assert.equal(esAR.t("browse.showingRange", { start: 1, end: 25, total: 100 }), "Mostrando 1–25 de 100");
+  assert.equal(esAR.t("browse.showingRange", { start: 1, end: 25, total: 100 }), "Mostrando 1-25 de 100");
   assert.notEqual(esAR.t("browse.table"), en.t("browse.table"));
   assert.notEqual(esAR.t("common.previous"), en.t("common.previous"));
 
@@ -104,7 +104,7 @@ test("createI18n translates browse chrome and formats numbers", () => {
   assert.equal(esES.t("browse.table"), "Tabla");
   assert.equal(esES.t("common.previous"), "Anterior");
   assert.equal(esES.t("browse.exportExcel"), "Exportar a Excel");
-  assert.equal(esES.t("browse.showingRange", { start: 1, end: 25, total: 100 }), "Mostrando 1–25 de 100");
+  assert.equal(esES.t("browse.showingRange", { start: 1, end: 25, total: 100 }), "Mostrando 1-25 de 100");
   assert.notEqual(esES.t("browse.table"), en.t("browse.table"));
   assert.notEqual(esES.t("common.previous"), en.t("common.previous"));
   // voseo (AR) vs usted (ES)

@@ -644,7 +644,7 @@ export const showcaseAf: MessageCatalog = {
   "helpex.sql.meta":
     "{state} · {count} ooreenstemmende lyne · gelaai [{loaded}] · gekaste bladsye {cached}/{total}",
   "helpex.sql.metaHint":
-    "Klik op 'n kolomopskrif om te sorteer (maak kas skoon). Besoek 'n bladsy weer — geen tweede SELECT vir dieselfde sortering nie.",
+    "Klik op 'n kolomopskrif om te sorteer (maak kas skoon). Besoek 'n bladsy weer - geen tweede SELECT vir dieselfde sortering nie.",
   "helpex.sql.logAria": "Onlangse SQL-aktiwiteit",
   "helpex.sql.logTitle": "DB-aktiwiteit (laai een keer)",
   "helpex.sql.noQueries": "Nog geen navrae nie",
